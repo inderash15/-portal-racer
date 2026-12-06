@@ -976,6 +976,374 @@
           phase: 0.25
         }
       ]
+    },
+    {
+      id: 5,
+      code: 'SECTOR 05',
+      name: 'Omega Core',
+      difficulty: 'Ultimate',
+      diffClass: 'diff-extreme',
+      isFinalChallenge: true,
+      advancedPortalMode: true,
+      routeChoiceMode: true,
+      limitedHealth: true,
+      maxHealth: 75,
+      disableShieldRegen: true,
+      totalLaps: 1,
+      description: 'Ultimate multi-stage gauntlet: all hazard types, Risk vs Safe rewards, timed interference portals, and final finish dash.',
+      accent: '#fbbf24',
+      trackPath: [
+        { x: 96, y: 108 },
+        { x: 1175, y: 108 },
+        { x: 1175, y: 616 },
+        { x: 96, y: 616 }
+      ],
+      trackWidth: 118,
+      routes: [
+        {
+          type: 'risky',
+          label: 'RISK CORE (+SPD / -3.0s)',
+          labelPos: { x: 475, y: 170 },
+          color: '#f43f98',
+          points: [
+            { x: 380, y: 108 },
+            { x: 380, y: 365 },
+            { x: 592, y: 365 }
+          ]
+        },
+        {
+          type: 'safe',
+          label: 'SAFE LOOP (+ARMOR / +GRIP)',
+          labelPos: { x: 840, y: 42 },
+          color: '#22d3ee',
+          points: [
+            { x: 380, y: 108 },
+            { x: 1175, y: 108 },
+            { x: 1175, y: 118 }
+          ]
+        }
+      ],
+      start: { x: 96, y: 445, angle: -Math.PI / 2 },
+      finishGate: { x: 64, y: 536, w: 16, h: 160, orientation: 'vertical' },
+      walls: [
+        // West core divider separating opening lane and Risky Core chamber
+        { x: 170, y: 190, w: 145, h: 310, style: 'core' },
+        // Risky Core upper lip
+        { x: 445, y: 190, w: 235, h: 36, style: 'monolith' },
+        // Risky Core right seal -> NEXUS
+        { x: 644, y: 190, w: 36, h: 310, style: 'monolith' },
+        // Nexus Chamber top seal -> NEXUS
+        { x: 680, y: 215, w: 576, h: 36, style: 'core' },
+        // South Peak Gauntlet full-width divider -> OMEGA
+        { x: 24, y: 500, w: 1232, h: 36, style: 'monolith' },
+        // Sealed Final Finish-Line Chamber wall (requires P3-APEX -> APEX-OUT)
+        { x: 310, y: 536, w: 32, h: 160, style: 'monolith' }
+      ],
+      obstacles: [
+        // Risky Core slalom bumpers
+        { type: 'circle', x: 365, y: 345, r: 15, style: 'bumper' },
+        { type: 'circle', x: 365, y: 442, r: 15, style: 'bumper' },
+        // Safe Route single obstacle
+        { type: 'circle', x: 520, y: 110, r: 16, style: 'bumper' },
+        // Nexus Chamber gate barriers
+        { type: 'rect', x: 790, y: 268, w: 22, h: 48, style: 'barrier' },
+        { type: 'rect', x: 790, y: 432, w: 22, h: 48, style: 'barrier' },
+        // South Gauntlet chicane bumpers ahead of OMEGA exit lane
+        { type: 'circle', x: 1095, y: 565, r: 14, style: 'bumper' },
+        { type: 'circle', x: 1095, y: 668, r: 14, style: 'bumper' }
+      ],
+      checkpoints: [
+        { id: 1, x: 96, y: 108, r: 34, stage: 'shared' },
+        { id: 2, x: 380, y: 108, r: 34, stage: 'shared' },
+        { id: '3R', x: 380, y: 240, r: 46, route: 'risky', stage: 'branch' },
+        { id: '3S', x: 1055, y: 118, r: 44, route: 'safe', stage: 'branch' },
+        { id: 4, x: 1095, y: 375, r: 40, stage: 'nexus' },
+        { id: 5, x: 520, y: 616, r: 42, stage: 'south' },
+        { id: 6, x: 172, y: 616, r: 36, stage: 'final' }
+      ],
+      portals: [
+        {
+          id: 'P1-RISK',
+          role: 'entrance',
+          route: 'risky',
+          targetId: 'NEXUS',
+          nextPortalStage: 1,
+          x: 592,
+          y: 365,
+          r: 24,
+          color: '#f43f98',
+          speedMultiplier: 1.32,
+          minExitSpeed: 315,
+          dest: { x: 745, y: 375, angle: 0 },
+          timed: { openDuration: 2.25, warnDuration: 0.65, closedDuration: 1.1, phase: 0.0 },
+          interference: { interval: 5.0, warnDuration: 0.85, jamDuration: 1.25, phase: 0.1 },
+          reward: {
+            id: 'HYPERDRIVE',
+            label: 'HYPERDRIVE +30 HP / +28% SPD / -3.0s',
+            shieldBonus: 30,
+            speedCapMultiplier: 1.28,
+            accelMultiplier: 1.24,
+            duration: 7.5,
+            timeBonus: 3.0,
+            color: '#f43f98'
+          }
+        },
+        {
+          id: 'P1-SAFE',
+          role: 'entrance',
+          route: 'safe',
+          targetId: 'NEXUS',
+          nextPortalStage: 1,
+          x: 1175,
+          y: 118,
+          r: 24,
+          color: '#22d3ee',
+          speedMultiplier: 1.12,
+          minExitSpeed: 265,
+          dest: { x: 745, y: 375, angle: 0 },
+          timed: { openDuration: 2.75, warnDuration: 0.7, closedDuration: 0.95, phase: 0.3 },
+          reward: {
+            id: 'AEGIS',
+            label: 'AEGIS +25 HP / 50% ARMOR & GRIP',
+            shieldBonus: 25,
+            damageScale: 0.5,
+            gripMultiplier: 1.28,
+            duration: 8.5,
+            timeBonus: 0,
+            color: '#22d3ee'
+          }
+        },
+        {
+          id: 'NEXUS',
+          role: 'relay',
+          x: 745,
+          y: 375,
+          r: 24,
+          color: '#fbbf24',
+          exitAngle: 0
+        },
+        {
+          id: 'P2-CORE',
+          role: 'entrance',
+          stage: 'nexus',
+          requiredStage: 1,
+          targetId: 'OMEGA',
+          nextPortalStage: 2,
+          x: 1185,
+          y: 375,
+          r: 24,
+          color: '#a855f7',
+          speedMultiplier: 1.24,
+          minExitSpeed: 290,
+          dest: { x: 1175, y: 616, angle: Math.PI },
+          timed: { openDuration: 2.15, warnDuration: 0.65, closedDuration: 1.05, phase: 0.15 },
+          interference: { interval: 4.9, warnDuration: 0.85, jamDuration: 1.2, phase: 0.25 }
+        },
+        {
+          id: 'OMEGA',
+          role: 'relay',
+          x: 1175,
+          y: 616,
+          r: 24,
+          color: '#fbbf24',
+          exitAngle: Math.PI
+        },
+        {
+          id: 'P3-APEX',
+          role: 'entrance',
+          stage: 'south',
+          requiredStage: 2,
+          targetId: 'APEX-OUT',
+          nextPortalStage: 3,
+          x: 415,
+          y: 616,
+          r: 24,
+          color: '#34d399',
+          speedMultiplier: 1.28,
+          minExitSpeed: 310,
+          dest: { x: 260, y: 616, angle: Math.PI },
+          timed: { openDuration: 2.2, warnDuration: 0.65, closedDuration: 1.0, phase: 0.05 },
+          interference: { interval: 4.8, warnDuration: 0.8, jamDuration: 1.15, phase: 0.35 }
+        },
+        {
+          id: 'APEX-OUT',
+          role: 'relay',
+          x: 260,
+          y: 616,
+          r: 24,
+          color: '#34d399',
+          exitAngle: Math.PI
+        }
+      ],
+      hazards: [
+        // Stage 0: Opening ascent moving laser + danger zone
+        {
+          id: 'H5-LASER-OPEN',
+          type: 'movingLaser',
+          ax: 30,
+          ay: 215,
+          bx: 164,
+          by: 215,
+          sweepX: 0,
+          sweepY: 140,
+          period: 1.7,
+          phase: 0.0,
+          thickness: 6
+        },
+        {
+          id: 'H5-ZONE-SPLIT',
+          type: 'dangerZone',
+          shape: 'rect',
+          x: 205,
+          y: 48,
+          w: 105,
+          h: 112,
+          safeDuration: 1.15,
+          warnDuration: 0.7,
+          activeDuration: 1.05,
+          phase: 0.2
+        },
+        // Stage 1 (Risky): Competing fast electric barrier + 3-beam rotating laser
+        {
+          id: 'H5-ELEC-RISK',
+          type: 'electricBarrier',
+          x1: 322,
+          y1: 282,
+          x2: 438,
+          y2: 282,
+          safeDuration: 0.9,
+          warnDuration: 0.6,
+          activeDuration: 0.9,
+          phase: 0.1
+        },
+        {
+          id: 'H5-ROTLASER-RISK',
+          type: 'rotatingLaser',
+          cx: 492,
+          cy: 365,
+          beamCount: 3,
+          beamLength: 70,
+          angularSpeed: -2.65,
+          phase: 0.25,
+          thickness: 5
+        },
+        // Stage 1 (Safe): Timed energy wave + changing safe zone bay
+        {
+          id: 'H5-WAVE-SAFE',
+          type: 'energyWave',
+          cx: 635,
+          cy: 110,
+          minR: 15,
+          maxR: 98,
+          speed: 105,
+          interval: 2.9,
+          warnDuration: 0.75,
+          phase: 0.05,
+          thickness: 11
+        },
+        {
+          id: 'H5-SAFEZONE-SAFE',
+          type: 'changingSafeZone',
+          x: 785,
+          y: 34,
+          w: 215,
+          h: 172,
+          split: 'horizontal',
+          slots: 2,
+          holdDuration: 1.4,
+          warnDuration: 0.7,
+          phase: 0.15
+        },
+        // Stage 2 (Nexus Escalation): Competing rotator + moving laser + energy wave
+        {
+          id: 'H5-ROT-NEXUS',
+          type: 'rotator',
+          cx: 850,
+          cy: 375,
+          armCount: 3,
+          armLength: 62,
+          armWidth: 8,
+          angularSpeed: 2.35,
+          phase: 0.0
+        },
+        {
+          id: 'H5-LASER-NEXUS',
+          type: 'movingLaser',
+          ax: 900,
+          ay: 256,
+          bx: 900,
+          by: 494,
+          sweepX: 125,
+          sweepY: 0,
+          period: 1.5,
+          phase: 0.25,
+          thickness: 6
+        },
+        {
+          id: 'H5-WAVE-NEXUS',
+          type: 'energyWave',
+          cx: 985,
+          cy: 375,
+          minR: 14,
+          maxR: 110,
+          speed: 120,
+          interval: 2.6,
+          warnDuration: 0.7,
+          phase: 0.45,
+          thickness: 11
+        },
+        // Stage 3 (South Finale): Fast moving laser + 3-beam rotating laser + shifting safe zone
+        {
+          id: 'H5-LASER-SOUTH',
+          type: 'movingLaser',
+          ax: 925,
+          ay: 542,
+          bx: 925,
+          by: 690,
+          sweepX: 145,
+          sweepY: 0,
+          period: 1.4,
+          phase: 0.0,
+          thickness: 6
+        },
+        {
+          id: 'H5-ROTLASER-SOUTH',
+          type: 'rotatingLaser',
+          cx: 815,
+          cy: 616,
+          beamCount: 3,
+          beamLength: 62,
+          angularSpeed: -3.0,
+          phase: 0.15,
+          thickness: 5
+        },
+        {
+          id: 'H5-SAFEZONE-SOUTH',
+          type: 'changingSafeZone',
+          x: 575,
+          y: 542,
+          w: 165,
+          h: 148,
+          split: 'horizontal',
+          slots: 2,
+          holdDuration: 1.2,
+          warnDuration: 0.6,
+          phase: 0.3
+        },
+        // Final Finish-Line Objective Guard (between C6 and Checkered Finish Line)
+        {
+          id: 'H5-ELEC-FINISH',
+          type: 'electricBarrier',
+          x1: 118,
+          y1: 542,
+          x2: 118,
+          y2: 690,
+          safeDuration: 0.9,
+          warnDuration: 0.55,
+          activeDuration: 0.9,
+          phase: 0.35
+        }
+      ]
     }
   ];
 
@@ -1001,6 +1369,9 @@
     clearedCheckpointIds: [],
     routePortalCompleted: false,
     portalStage: 0,
+    portalChainHistory: [],
+    damageHits: 0,
+    totalDamageTaken: 0,
     activeReward: null,
     timeBonus: 0,
     portalNoticeCooldown: 0,
@@ -1078,6 +1449,9 @@
     gameState.clearedCheckpointIds = [];
     gameState.routePortalCompleted = false;
     gameState.portalStage = 0;
+    gameState.portalChainHistory = [];
+    gameState.damageHits = 0;
+    gameState.totalDamageTaken = 0;
     gameState.activeReward = null;
     gameState.timeBonus = 0;
     gameState.portalNoticeCooldown = 0;
@@ -1328,8 +1702,17 @@
         }
       }
 
-      // Objective check: advanced multi-portal / exit-portal / route-choice / multi-lap finish gate
-      if (level.advancedPortalMode) {
+      // Objective check: finale finish line / advanced multi-portal / exit-portal / route-choice / multi-lap
+      if (level.isFinalChallenge) {
+        const cpStatus = getRouteCheckpointProgress(level);
+        if (
+          cpStatus.readyForFinish &&
+          this.circleIntersectsRect(player.x, player.y, player.radius, level.finishGate)
+        ) {
+          completeLevel();
+          return;
+        }
+      } else if (level.advancedPortalMode) {
         const exitPortal = level.portals.find((p) => p.role === 'exit');
         const cpStatus = getRouteCheckpointProgress(level);
         if (
@@ -1467,6 +1850,16 @@
     failSubtitle: document.getElementById('failSubtitle'),
     failRetryBtn: document.getElementById('failRetryBtn'),
     failMenuBtn: document.getElementById('failMenuBtn'),
+    victoryOverlay: document.getElementById('victoryOverlay'),
+    victoryGrade: document.getElementById('victoryGrade'),
+    victoryPerformance: document.getElementById('victoryPerformance'),
+    victoryScore: document.getElementById('victoryScore'),
+    victoryTime: document.getElementById('victoryTime'),
+    victoryCheckpoints: document.getElementById('victoryCheckpoints'),
+    victoryHealth: document.getElementById('victoryHealth'),
+    victoryRoutes: document.getElementById('victoryRoutes'),
+    victoryReplayBtn: document.getElementById('victoryReplayBtn'),
+    victoryMenuBtn: document.getElementById('victoryMenuBtn'),
     tutorialBanner: document.getElementById('tutorialBanner'),
     tutorialStepBadge: document.getElementById('tutorialStepBadge'),
     tutorialStepTitle: document.getElementById('tutorialStepTitle'),
@@ -1599,12 +1992,20 @@
 
       const routeLabel = level.isTutorial
         ? '1 SAFE PORTAL'
+        : level.isFinalChallenge
+          ? 'FINALE // SCORE'
+          : level.advancedPortalMode
+            ? `${level.maxHealth} HP // CHAIN`
+            : level.routeChoiceMode
+              ? 'TIMED + REWARDS'
+              : '2 ROUTES &#8594; DEST';
+      const cpDisplay = level.isFinalChallenge
+        ? '6'
         : level.advancedPortalMode
-          ? `${level.maxHealth} HP // CHAIN`
+          ? '5'
           : level.routeChoiceMode
-            ? 'TIMED + REWARDS'
-            : '2 ROUTES &#8594; DEST';
-      const cpDisplay = level.advancedPortalMode ? '5' : level.routeChoiceMode ? '4-5' : String(level.checkpoints.length);
+            ? '4-5'
+            : String(level.checkpoints.length);
       const hazardCount = (level.hazards || []).length + (level.obstacles || []).length;
 
       card.innerHTML = `
@@ -1667,6 +2068,7 @@
     ui.pauseOverlay.classList.add('hidden');
     ui.completeOverlay.classList.add('hidden');
     ui.failOverlay.classList.add('hidden');
+    ui.victoryOverlay.classList.add('hidden');
     ui.hudBar.classList.remove('hidden');
     TutorialSystem.syncUI();
     updateHUD();
@@ -1677,6 +2079,7 @@
     ui.pauseOverlay.classList.add('hidden');
     ui.completeOverlay.classList.add('hidden');
     ui.failOverlay.classList.add('hidden');
+    ui.victoryOverlay.classList.add('hidden');
     ui.tutorialBanner.classList.add('hidden');
     ui.hudBar.classList.add('hidden');
     ui.startScreen.classList.remove('hidden');
@@ -1693,6 +2096,43 @@
     ui.failOverlay.classList.remove('hidden');
   }
 
+  function calculateVictoryStats(level, effectiveTime) {
+    const cpStatus = getRouteCheckpointProgress(level);
+    const healthRatio = playerState.shield / Math.max(1, playerState.maxShield);
+    const baseScore = 2500;
+    const cpScore = cpStatus.clearedCount * 250;
+    const routeBonus = gameState.chosenRoute === 'risky' ? 850 : gameState.chosenRoute === 'safe' ? 400 : 250;
+    const timeScore = Math.round(Math.max(200, 2600 - effectiveTime * 42));
+    const healthScore = Math.round(healthRatio * 1200);
+    const precisionScore = Math.max(0, 800 - gameState.damageHits * 200);
+    const totalScore = baseScore + cpScore + routeBonus + timeScore + healthScore + precisionScore;
+
+    let rank = 'RANK B // OMEGA SURVIVOR';
+    if (totalScore >= 8000) rank = 'RANK S+ // APEX GRANDMASTER';
+    else if (totalScore >= 6800) rank = 'RANK S // QUANTUM CHAMPION';
+    else if (totalScore >= 5500) rank = 'RANK A // ELITE NAVIGATOR';
+
+    const routeName =
+      gameState.chosenRoute === 'risky'
+        ? 'RISK SHORTCUT (+SPD / -3.0s)'
+        : gameState.chosenRoute === 'safe'
+          ? 'SAFE LOOP (+ARMOR / +GRIP)'
+          : 'DIRECT VECTOR';
+    const chainStr = gameState.portalChainHistory.length
+      ? gameState.portalChainHistory.join('  >>  ')
+      : 'COMPLETED';
+
+    return {
+      totalScore,
+      rank,
+      effectiveTime,
+      checkpointsText: `${cpStatus.clearedCount} / ${cpStatus.totalCount} CLEARED`,
+      healthText: `${Math.round(playerState.shield)} / ${playerState.maxShield} HP (${Math.round(healthRatio * 100)}%)`,
+      routesText: `${routeName}  |  ${chainStr}`,
+      performanceText: `Hits Taken: ${gameState.damageHits} (${gameState.totalDamageTaken} DMG)  •  ${gameState.timeBonus > 0 ? `-${gameState.timeBonus.toFixed(1)}s Chronoshift Applied` : 'No Chronoshift Bonus'}`
+    };
+  }
+
   function completeLevel() {
     const level = gameState.currentLevel;
     gameState.mode = GAME_MODES.COMPLETE;
@@ -1707,6 +2147,20 @@
     const nextLevel = LEVELS[level.id] || null;
 
     const effectiveTime = Math.max(0.01, gameState.elapsedTime - gameState.timeBonus);
+
+    if (level.isFinalChallenge) {
+      const stats = calculateVictoryStats(level, effectiveTime);
+      ui.victoryGrade.textContent = stats.rank;
+      ui.victoryPerformance.textContent = stats.performanceText;
+      ui.victoryScore.textContent = stats.totalScore.toLocaleString();
+      ui.victoryTime.textContent = formatTime(stats.effectiveTime);
+      ui.victoryCheckpoints.textContent = stats.checkpointsText;
+      ui.victoryHealth.textContent = stats.healthText;
+      ui.victoryRoutes.textContent = stats.routesText;
+      buildLevelSelector();
+      ui.victoryOverlay.classList.remove('hidden');
+      return;
+    }
     const routeSummary =
       gameState.lastRouteTaken === 'risky'
         ? 'via the Risky Shortcut'
@@ -1764,7 +2218,23 @@
   function updateHUD() {
     const level = gameState.currentLevel;
     ui.hudLevelName.textContent = `${level.code} // ${level.name.toUpperCase()}`;
-    if (level.advancedPortalMode) {
+    if (level.isFinalChallenge) {
+      const cpStatus = getRouteCheckpointProgress(level);
+      ui.hudCheckpoints.textContent = `${cpStatus.clearedCount} / ${cpStatus.totalCount}`;
+      ui.hudLapLabel.textContent = gameState.activeReward ? 'REWARD' : 'FINALE';
+      if (gameState.activeReward) {
+        ui.hudLap.textContent = `${gameState.activeReward.id} ${gameState.activeReward.remaining.toFixed(1)}s`;
+      } else {
+        ui.hudLap.textContent =
+          gameState.portalStage === 0
+            ? 'BRANCH -> NEXUS'
+            : gameState.portalStage === 1
+              ? 'NEXUS -> OMEGA'
+              : gameState.portalStage === 2
+                ? 'OMEGA -> P3-APEX'
+                : 'THREAD FINISH';
+      }
+    } else if (level.advancedPortalMode) {
       const cpStatus = getRouteCheckpointProgress(level);
       ui.hudCheckpoints.textContent = `${cpStatus.clearedCount} / ${cpStatus.totalCount}`;
       ui.hudLapLabel.textContent = 'CHAIN';
@@ -1893,6 +2363,8 @@
   ui.completeMenuBtn.addEventListener('click', returnToStartScreen);
   ui.failRetryBtn.addEventListener('click', startGame);
   ui.failMenuBtn.addEventListener('click', returnToStartScreen);
+  ui.victoryReplayBtn.addEventListener('click', startGame);
+  ui.victoryMenuBtn.addEventListener('click', returnToStartScreen);
 
   // ============================================================================
   // 7. PARTICLES, PORTAL INTERACTION & VEHICLE PHYSICS LOOP
@@ -2045,17 +2517,21 @@
       } else if (gameState.portalStage === 1) {
         const cpNexus = level.checkpoints.find((c) => c.stage === 'nexus' && !cleared.includes(c.id));
         if (cpNexus) activeCheckpoints.push(cpNexus);
+      } else if (level.isFinalChallenge && gameState.portalStage === 2) {
+        const cpSouth = level.checkpoints.find((c) => c.stage === 'south' && !cleared.includes(c.id));
+        if (cpSouth) activeCheckpoints.push(cpSouth);
       } else {
         const cpFinal = level.checkpoints.find((c) => c.stage === 'final' && !cleared.includes(c.id));
         if (cpFinal) activeCheckpoints.push(cpFinal);
       }
 
       const cpFinal = level.checkpoints.find((c) => c.stage === 'final');
-      const readyForFinish = Boolean(gameState.portalStage >= 2 && cpFinal && cleared.includes(cpFinal.id));
+      const requiredStage = level.isFinalChallenge ? 3 : 2;
+      const readyForFinish = Boolean(gameState.portalStage >= requiredStage && cpFinal && cleared.includes(cpFinal.id));
       return {
         activeCheckpoints,
         clearedCount: cleared.length,
-        totalCount: 5,
+        totalCount: level.isFinalChallenge ? 6 : 5,
         readyForFinish
       };
     }
@@ -2106,7 +2582,8 @@
       if (portal.route) {
         return level.checkpoints.filter((c) => c.route === portal.route).every((c) => cleared.includes(c.id));
       }
-      return level.checkpoints.filter((c) => c.stage === 'nexus').every((c) => cleared.includes(c.id));
+      const reqStage = portal.stage || 'nexus';
+      return level.checkpoints.filter((c) => c.stage === reqStage).every((c) => cleared.includes(c.id));
     }
 
     const branchCps = level.checkpoints.filter((c) => c.route === portal.route);
@@ -2200,6 +2677,7 @@
     if (typeof entryPortal.nextPortalStage === 'number') {
       gameState.portalStage = Math.max(gameState.portalStage, entryPortal.nextPortalStage);
     }
+    gameState.portalChainHistory.push(`${entryPortal.id} -> ${exitPortal ? exitPortal.id : 'EXIT'}`);
     gameState.warpFlash = 0.85;
     gameState.activePortalId = null;
     gameState.tutorial.portalWarped = true;
@@ -2366,6 +2844,8 @@
       const damageScale = gameState.activeReward ? gameState.activeReward.damageScale : 1;
       const actualDamage = Math.max(1, Math.round(damage * damageScale));
       player.shield = Math.max(0, player.shield - actualDamage);
+      gameState.damageHits += 1;
+      gameState.totalDamageTaken += actualDamage;
       player.invulnTimer = CONFIG.PLAYER.HIT_INVULN_TIME;
       player.timeSinceDamage = 0;
       player.hitFlash = 1;

@@ -63,7 +63,7 @@
         <section id="startScreen" class="overlay-screen" aria-label="Start Screen">
           <div class="start-panel">
             <div class="brand-header">
-              <div class="brand-badge">PHASE 08 // SECTOR 04: SINGULARITY MATRIX</div>
+              <div class="brand-badge">PHASE 09 // OMEGA FINALE &amp; VICTORY ENGINE</div>
               <h1 class="game-title">
                 <span class="title-portal">PORTAL</span>
                 <span class="title-racer">RACER</span>
@@ -149,7 +149,7 @@
           </div>
         </section>
 
-        <!-- Health Exhausted / Mission Failed Overlay (Level 4) -->
+        <!-- Health Exhausted / Mission Failed Overlay (Level 4/5) -->
         <section id="failOverlay" class="overlay-screen hidden" aria-label="Mission Failed">
           <div class="modal-card fail-card">
             <div class="brand-badge fail-badge">HULL INTEGRITY CRITICAL</div>
@@ -158,6 +158,44 @@
             <div class="modal-actions">
               <button id="failRetryBtn" class="play-btn compact" type="button">RETRY SECTOR</button>
               <button id="failMenuBtn" class="hud-btn large" type="button">MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Final Challenge Victory Screen Overlay (Level 5) -->
+        <section id="victoryOverlay" class="overlay-screen hidden" aria-label="Final Victory">
+          <div class="modal-card victory-card">
+            <div class="brand-badge victory-badge">FINAL ARENA MASTERED</div>
+            <h2 class="modal-title victory-title">CHAMPION VICTORY</h2>
+            <div id="victoryGrade" class="victory-grade-pill">RANK S // APEX PILOT</div>
+            <p id="victoryPerformance" class="modal-subtitle">All Portal Racer mechanics mastered.</p>
+
+            <div class="victory-stats-grid">
+              <div class="hud-stat">
+                <span class="hud-label">TOTAL SCORE</span>
+                <span id="victoryScore" class="hud-value mono ready">0000</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">COMPLETION TIME</span>
+                <span id="victoryTime" class="hud-value mono">00:00.00</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">CHECKPOINTS</span>
+                <span id="victoryCheckpoints" class="hud-value mono ready">6 / 6</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">HULL INTEGRITY</span>
+                <span id="victoryHealth" class="hud-value mono ready">100%</span>
+              </div>
+              <div class="hud-stat full-span">
+                <span class="hud-label">SELECTED ROUTES &amp; PORTAL CHAIN</span>
+                <span id="victoryRoutes" class="hud-value mono victory-routes-val">RISK SHORTCUT</span>
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button id="victoryReplayBtn" class="play-btn compact" type="button">REPLAY FINALE</button>
+              <button id="victoryMenuBtn" class="hud-btn large" type="button">MAIN MENU</button>
             </div>
           </div>
         </section>

@@ -37,7 +37,7 @@
 
       <div class="hud-group hud-right">
         <div class="hud-stat">
-          <span class="hud-label">SHIELD</span>
+          <span id="hudShieldLabel" class="hud-label">SHIELD</span>
           <span id="hudShield" class="hud-value mono ready">100%</span>
         </div>
         <div class="hud-stat">
@@ -63,7 +63,7 @@
         <section id="startScreen" class="overlay-screen" aria-label="Start Screen">
           <div class="start-panel">
             <div class="brand-header">
-              <div class="brand-badge">PHASE 07 // SECTOR 03: STRATEGIC ROUTE SELECTION</div>
+              <div class="brand-badge">PHASE 08 // SECTOR 04: SINGULARITY MATRIX</div>
               <h1 class="game-title">
                 <span class="title-portal">PORTAL</span>
                 <span class="title-racer">RACER</span>
@@ -145,6 +145,19 @@
               <button id="nextLevelBtn" class="play-btn compact" type="button">NEXT SECTOR &#9654;</button>
               <button id="replayBtn" class="hud-btn large" type="button">REPLAY</button>
               <button id="completeMenuBtn" class="hud-btn large" type="button">MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Health Exhausted / Mission Failed Overlay (Level 4) -->
+        <section id="failOverlay" class="overlay-screen hidden" aria-label="Mission Failed">
+          <div class="modal-card fail-card">
+            <div class="brand-badge fail-badge">HULL INTEGRITY CRITICAL</div>
+            <h2 id="failTitle" class="modal-title fail-title">HEALTH EXHAUSTED</h2>
+            <p id="failSubtitle" class="modal-subtitle">Vehicle hull depleted before completing portal navigation.</p>
+            <div class="modal-actions">
+              <button id="failRetryBtn" class="play-btn compact" type="button">RETRY SECTOR</button>
+              <button id="failMenuBtn" class="hud-btn large" type="button">MENU</button>
             </div>
           </div>
         </section>

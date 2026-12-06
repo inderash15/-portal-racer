@@ -428,64 +428,67 @@
       name: 'Hypercore Labyrinth',
       difficulty: 'Extreme',
       diffClass: 'diff-extreme',
-      totalLaps: 3,
-      description: 'Thread the dense Hypercore monolith gauntlet or flank the outer lane to DEST.',
+      routeChoiceMode: true,
+      totalLaps: 1,
+      description: 'Strategic split: brave the short vault (Hyperdrive + -2.5s) or take the longer outer loop (Aegis armor + grip).',
       accent: '#f43f98',
       trackPath: [
         { x: 105, y: 92 },
-        { x: 1175, y: 92 },
-        { x: 1175, y: 632 },
-        { x: 105, y: 632 }
+        { x: 1171, y: 92 },
+        { x: 1171, y: 628 },
+        { x: 105, y: 628 }
       ],
       trackWidth: 124,
       routes: [
         {
           type: 'risky',
-          label: 'RISK SHORTCUT',
-          labelPos: { x: 492, y: 245 },
+          label: 'RISK SHORTCUT (+SPD / -2.5s)',
+          labelPos: { x: 492, y: 185 },
           color: '#f43f98',
           points: [
             { x: 492, y: 92 },
             { x: 492, y: 360 },
-            { x: 965, y: 360 }
+            { x: 985, y: 360 }
           ]
         },
         {
           type: 'safe',
-          label: 'SAFE ROUTE',
-          labelPos: { x: 1175, y: 240 },
+          label: 'SAFE ROUTE (+ARMOR / +GRIP)',
+          labelPos: { x: 860, y: 46 },
           color: '#22d3ee',
           points: [
             { x: 492, y: 92 },
-            { x: 1175, y: 92 },
-            { x: 1175, y: 470 }
+            { x: 1171, y: 92 },
+            { x: 1171, y: 470 }
           ]
         }
       ],
       start: { x: 105, y: 530, angle: -Math.PI / 2 },
       finishGate: { x: 24, y: 455, w: 166, h: 16, orientation: 'horizontal' },
       walls: [
-        { x: 190, y: 160, w: 240, h: 145, style: 'core' },
-        { x: 190, y: 415, w: 240, h: 145, style: 'core' },
-        { x: 555, y: 160, w: 460, h: 44, style: 'monolith' },
-        { x: 555, y: 516, w: 460, h: 44, style: 'core' },
-        { x: 1050, y: 260, w: 36, h: 200, style: 'pylon' }
+        { x: 190, y: 160, w: 240, h: 400, style: 'core' },
+        { x: 555, y: 160, w: 495, h: 44, style: 'monolith' },
+        { x: 555, y: 516, w: 495, h: 44, style: 'core' },
+        { x: 1050, y: 160, w: 36, h: 400, style: 'pylon' }
       ],
       obstacles: [
-        // Risky shortcut dense hazards (6)
-        { type: 'circle', x: 590, y: 268, r: 17, style: 'bumper' },
-        { type: 'circle', x: 645, y: 448, r: 17, style: 'bumper' },
-        { type: 'rect', x: 705, y: 315, w: 32, h: 64, style: 'barrier' },
-        { type: 'circle', x: 800, y: 265, r: 17, style: 'bumper' },
-        { type: 'circle', x: 835, y: 448, r: 17, style: 'bumper' },
-        { type: 'rect', x: 885, y: 340, w: 28, h: 42, style: 'barrier' },
-        // Safe route sparse hazard (1)
-        { type: 'circle', x: 850, y: 92, r: 17, style: 'bumper' }
+        // Risky shortcut dense obstacles (5)
+        { type: 'circle', x: 518, y: 448, r: 16, style: 'bumper' },
+        { type: 'rect', x: 695, y: 230, w: 28, h: 48, style: 'barrier' },
+        { type: 'rect', x: 695, y: 442, w: 28, h: 48, style: 'barrier' },
+        { type: 'circle', x: 895, y: 256, r: 16, style: 'bumper' },
+        { type: 'circle', x: 895, y: 464, r: 16, style: 'bumper' },
+        // Safe route sparse obstacle (1)
+        { type: 'circle', x: 830, y: 92, r: 17, style: 'bumper' }
       ],
       checkpoints: [
-        { id: 1, x: 105, y: 95, r: 30 },
-        { id: 2, x: 490, y: 632, r: 30 },
-        { id: 3, x: 105, y: 632, r: 30 }
+        { id: 1, x: 105, y: 95, r: 34, stage: 'shared' },
+        { id: 2, x: 492, y: 92, r: 34, stage: 'shared' },
+        { id: '3R', x: 492, y: 268, r: 46, route: 'risky', stage: 'branch' },
+        { id: '4R', x: 920, y: 360, r: 36, route: 'risky', stage: 'branch' },
+        { id: '3S', x: 990, y: 92, r: 48, route: 'safe', stage: 'branch' },
+        { id: '4S', x: 1171, y: 310, r: 52, route: 'safe', stage: 'branch' },
+        { id: 5, x: 105, y: 628, r: 40, stage: 'postPortal' }
       ],
       portals: [
         {
@@ -493,40 +496,87 @@
           role: 'entrance',
           route: 'risky',
           targetId: 'DEST',
-          x: 965,
+          x: 985,
           y: 360,
-          r: 24,
+          r: 25,
           color: '#f43f98',
-          speedMultiplier: 1.32,
-          minExitSpeed: 310,
-          dest: { x: 740, y: 632, angle: Math.PI }
+          speedMultiplier: 1.38,
+          minExitSpeed: 360,
+          dest: { x: 740, y: 628, angle: Math.PI },
+          timed: {
+            openDuration: 2.35,
+            warnDuration: 0.75,
+            closedDuration: 1.35,
+            phase: 0.0
+          },
+          reward: {
+            id: 'HYPERDRIVE',
+            label: 'HYPERDRIVE +28% SPD / -2.5s',
+            shieldBonus: 40,
+            speedCapMultiplier: 1.28,
+            accelMultiplier: 1.25,
+            duration: 6.5,
+            timeBonus: 2.5,
+            color: '#f43f98'
+          }
         },
         {
           id: 'S-IN',
           role: 'entrance',
           route: 'safe',
           targetId: 'DEST',
-          x: 1175,
+          x: 1171,
           y: 470,
-          r: 24,
+          r: 25,
           color: '#22d3ee',
-          speedMultiplier: 1.08,
-          minExitSpeed: 240,
-          dest: { x: 740, y: 632, angle: Math.PI }
+          speedMultiplier: 1.1,
+          minExitSpeed: 245,
+          dest: { x: 740, y: 628, angle: Math.PI },
+          timed: {
+            openDuration: 3.2,
+            warnDuration: 0.85,
+            closedDuration: 1.05,
+            phase: 0.3
+          },
+          reward: {
+            id: 'AEGIS',
+            label: 'AEGIS +50% ARMOR & +28% GRIP',
+            shieldBonus: 35,
+            damageScale: 0.5,
+            gripMultiplier: 1.28,
+            duration: 7.0,
+            timeBonus: 0,
+            color: '#22d3ee'
+          }
         },
         {
           id: 'DEST',
           role: 'exit',
           x: 740,
-          y: 632,
-          r: 26,
+          y: 628,
+          r: 28,
           color: '#34d399',
           exitAngle: Math.PI
         }
       ],
       hazards: [
+        // Opening lane moving laser
         {
-          id: 'H3-ELEC',
+          id: 'H3-LASER-OPEN',
+          type: 'movingLaser',
+          ax: 30,
+          ay: 225,
+          bx: 184,
+          by: 225,
+          sweepX: 0,
+          sweepY: 145,
+          period: 2.4,
+          phase: 0.0,
+          thickness: 6
+        },
+        // Risky vault entry electric barrier
+        {
+          id: 'H3-ELEC-RISK',
           type: 'electricBarrier',
           x1: 438,
           y1: 210,
@@ -534,70 +584,101 @@
           y2: 210,
           safeDuration: 1.2,
           warnDuration: 0.8,
-          activeDuration: 1.2,
-          phase: 0.35
-        },
-        {
-          id: 'H3-LASER',
-          type: 'movingLaser',
-          ax: 580,
-          ay: 208,
-          bx: 580,
-          by: 512,
-          sweepX: 180,
-          sweepY: 0,
-          period: 2.5,
-          phase: 0.0,
-          thickness: 6
-        },
-        {
-          id: 'H3-ROT',
-          type: 'rotator',
-          cx: 830,
-          cy: 360,
-          armCount: 4,
-          armLength: 66,
-          armWidth: 8,
-          angularSpeed: 2.35,
+          activeDuration: 1.15,
           phase: 0.2
         },
+        // Risky vault horizontal moving laser
         {
-          id: 'H3-ZONE-1',
+          id: 'H3-LASER-VAULT',
+          type: 'movingLaser',
+          ax: 560,
+          ay: 210,
+          bx: 560,
+          by: 510,
+          sweepX: 205,
+          sweepY: 0,
+          period: 2.35,
+          phase: 0.1,
+          thickness: 6
+        },
+        // Risky vault primary rotating barrier
+        {
+          id: 'H3-ROT-A',
+          type: 'rotator',
+          cx: 625,
+          cy: 360,
+          armCount: 3,
+          armLength: 64,
+          armWidth: 8,
+          angularSpeed: 2.15,
+          phase: 0.0
+        },
+        // Risky vault timed danger zone
+        {
+          id: 'H3-ZONE-VAULT',
           type: 'dangerZone',
           shape: 'rect',
-          x: 750,
-          y: 238,
-          w: 80,
-          h: 76,
-          safeDuration: 1.4,
+          x: 730,
+          y: 212,
+          w: 96,
+          h: 78,
+          safeDuration: 1.35,
+          warnDuration: 0.8,
+          activeDuration: 1.2,
+          phase: 0.5
+        },
+        // Risky vault counter-rotating barrier before 4R & R-IN
+        {
+          id: 'H3-ROT-B',
+          type: 'rotator',
+          cx: 815,
+          cy: 360,
+          armCount: 4,
+          armLength: 60,
+          armWidth: 8,
+          angularSpeed: -2.25,
+          phase: 0.25
+        },
+        // Safe route moving laser
+        {
+          id: 'H3-LASER-SAFE',
+          type: 'movingLaser',
+          ax: 675,
+          ay: 30,
+          bx: 675,
+          by: 154,
+          sweepX: 115,
+          sweepY: 0,
+          period: 3.3,
+          phase: 0.2,
+          thickness: 6
+        },
+        // Safe route expanding energy wave
+        {
+          id: 'H3-WAVE-SAFE',
+          type: 'energyWave',
+          cx: 1171,
+          cy: 175,
+          minR: 15,
+          maxR: 105,
+          speed: 98,
+          interval: 3.2,
+          warnDuration: 0.8,
+          phase: 0.15,
+          thickness: 11
+        },
+        // Final sprint plasma danger zone
+        {
+          id: 'H3-ZONE-EXIT',
+          type: 'dangerZone',
+          shape: 'rect',
+          x: 340,
+          y: 580,
+          w: 110,
+          h: 98,
+          safeDuration: 1.65,
           warnDuration: 0.85,
           activeDuration: 1.25,
-          phase: 0.7
-        },
-        {
-          id: 'H3-WAVE',
-          type: 'energyWave',
-          cx: 1175,
-          cy: 205,
-          minR: 16,
-          maxR: 115,
-          speed: 115,
-          interval: 3.1,
-          warnDuration: 0.75,
-          phase: 0.15,
-          thickness: 12
-        },
-        {
-          id: 'H3-ZONE-2',
-          type: 'dangerZone',
-          shape: 'rect',
-          x: 265,
-          y: 582,
-          w: 96,
-          h: 96,
-          safeDuration: 1.6,
-          warnDuration: 0.9,
-          activeDuration: 1.3,
           phase: 0.25
         }
       ]
@@ -622,6 +703,12 @@
     lastCollisionTime: -1,
     activePortalId: null,
     lastRouteTaken: null,
+    chosenRoute: null,
+    clearedCheckpointIds: [],
+    routePortalCompleted: false,
+    activeReward: null,
+    timeBonus: 0,
+    portalNoticeCooldown: 0,
     pendingExitComplete: 0,
     exitHintCooldown: 0,
     warpFlash: 0,
@@ -692,6 +779,12 @@
     gameState.lastCollisionTime = -1;
     gameState.activePortalId = null;
     gameState.lastRouteTaken = null;
+    gameState.chosenRoute = null;
+    gameState.clearedCheckpointIds = [];
+    gameState.routePortalCompleted = false;
+    gameState.activeReward = null;
+    gameState.timeBonus = 0;
+    gameState.portalNoticeCooldown = 0;
     gameState.pendingExitComplete = 0;
     gameState.exitHintCooldown = 0;
     gameState.warpFlash = 0;
@@ -916,12 +1009,30 @@
       }
 
       // Checkpoint trigger check
-      const targetCp = level.checkpoints[gameState.nextCheckpointIndex];
-      if (targetCp && this.circleIntersectsCircle(player.x, player.y, player.radius, targetCp.x, targetCp.y, targetCp.r)) {
-        gameState.nextCheckpointIndex++;
+      if (level.routeChoiceMode) {
+        const cpStatus = getRouteCheckpointProgress(level);
+        cpStatus.activeCheckpoints.forEach((cp) => {
+          if (this.circleIntersectsCircle(player.x, player.y, player.radius, cp.x, cp.y, cp.r)) {
+            if (!gameState.clearedCheckpointIds.includes(cp.id)) {
+              gameState.clearedCheckpointIds.push(cp.id);
+              if (cp.route && !gameState.chosenRoute) {
+                gameState.chosenRoute = cp.route;
+                const tag = cp.route === 'risky' ? 'ROUTE: RISK SHORTCUT' : 'ROUTE: SAFE LOOP';
+                spawnFloatingText(cp.x, cp.y - 34, tag, cp.route === 'risky' ? '#f43f98' : '#22d3ee');
+              } else {
+                spawnFloatingText(cp.x, cp.y - 28, `C${cp.id} CLEARED`, '#34d399');
+              }
+            }
+          }
+        });
+      } else {
+        const targetCp = level.checkpoints[gameState.nextCheckpointIndex];
+        if (targetCp && this.circleIntersectsCircle(player.x, player.y, player.radius, targetCp.x, targetCp.y, targetCp.r)) {
+          gameState.nextCheckpointIndex++;
+        }
       }
 
-      // Objective check: exit-portal levels complete upon reaching DEST after checkpoints
+      // Objective check: exit-portal / route-choice / multi-lap finish gate
       if (level.objectiveMode === 'reachExitPortal') {
         const exitPortal = level.portals.find((p) => p.role === 'exit');
         if (
@@ -936,6 +1047,15 @@
             spawnFloatingText(exitPortal.x, exitPortal.y - 34, 'CLEAR CHECKPOINTS FIRST', '#fbbf24');
             gameState.exitHintCooldown = 1.1;
           }
+        }
+      } else if (level.routeChoiceMode) {
+        const cpStatus = getRouteCheckpointProgress(level);
+        if (
+          cpStatus.readyForFinish &&
+          this.circleIntersectsRect(player.x, player.y, player.radius, level.finishGate)
+        ) {
+          completeLevel();
+          return;
         }
       } else if (
         gameState.nextCheckpointIndex >= level.checkpoints.length &&
@@ -954,10 +1074,12 @@
       let insidePortal = null;
       let triggeredPortal = null;
       let bestDistSq = Infinity;
+      const portalTime = gameState.mode === GAME_MODES.PLAYING ? gameState.hazardTime : gameState.animTime;
       for (let i = 0; i < level.portals.length; i++) {
         const portal = level.portals[i];
         if (portal.role !== 'entrance') continue;
 
+        const timing = getPortalTimingState(portal, portalTime);
         const interactR = portal.r + CONFIG.PLAYER.PORTAL_INTERACT_RADIUS;
         if (this.circleIntersectsCircle(player.x, player.y, player.radius, portal.x, portal.y, interactR)) {
           const dSq = (player.x - portal.x) ** 2 + (player.y - portal.y) ** 2;
@@ -972,7 +1094,19 @@
           player.portalCooldown <= 0 &&
           this.circleIntersectsCircle(player.x, player.y, player.radius, portal.x, portal.y, triggerR)
         ) {
-          triggeredPortal = portal;
+          if (timing.state === 'closed') {
+            if (gameState.portalNoticeCooldown <= 0) {
+              spawnFloatingText(portal.x, portal.y - 34, `PORTAL LOCKED (${timing.remaining.toFixed(1)}s)`, '#fbbf24');
+              gameState.portalNoticeCooldown = 0.85;
+            }
+          } else if (level.routeChoiceMode && !isRouteReadyForPortal(portal, level)) {
+            if (gameState.portalNoticeCooldown <= 0) {
+              spawnFloatingText(portal.x, portal.y - 34, 'CLEAR ROUTE CHECKPOINTS', '#fbbf24');
+              gameState.portalNoticeCooldown = 0.95;
+            }
+          } else {
+            triggeredPortal = portal;
+          }
         }
       }
       gameState.activePortalId = insidePortal;
@@ -1140,7 +1274,12 @@
       card.setAttribute('role', 'option');
       card.setAttribute('aria-selected', String(index === gameState.selectedLevelIndex));
 
-      const routeLabel = level.isTutorial ? '1 SAFE PORTAL' : '2 ROUTES &#8594; DEST';
+      const routeLabel = level.isTutorial
+        ? '1 SAFE PORTAL'
+        : level.routeChoiceMode
+          ? 'TIMED + REWARDS'
+          : '2 ROUTES &#8594; DEST';
+      const cpDisplay = level.routeChoiceMode ? '4-5' : String(level.checkpoints.length);
       const hazardCount = (level.hazards || []).length + (level.obstacles || []).length;
 
       card.innerHTML = `
@@ -1156,7 +1295,7 @@
         <div class="level-name">${level.name}</div>
         <div class="level-desc">${level.description}</div>
         <div class="level-specs">
-          <span>CP: ${level.checkpoints.length}</span>
+          <span>CP: ${cpDisplay}</span>
           <span>${routeLabel}</span>
           <span>HAZARDS: ${hazardCount}</span>
         </div>
@@ -1231,19 +1370,28 @@
     const unlockedNewSector = gameState.unlockedLevel > prevUnlocked;
     const nextLevel = LEVELS[level.id] || null;
 
+    const effectiveTime = Math.max(0.01, gameState.elapsedTime - gameState.timeBonus);
     const routeSummary =
       gameState.lastRouteTaken === 'risky'
         ? 'via the Risky Shortcut'
         : gameState.lastRouteTaken === 'safe'
           ? 'via the Safe Route'
-          : 'across Sector 02';
+          : `across ${level.code}`;
+
+    let subtitleText = `${level.name} cleared across all ${gameState.totalLaps} laps.`;
+    if (level.isTutorial) {
+      subtitleText = 'Training complete. You have mastered movement, braking, checkpoints, hazards, and portal entry.';
+    } else if (level.objectiveMode === 'reachExitPortal') {
+      subtitleText = `Exit Portal DEST reached ${routeSummary}. Competing hazard patterns navigated!`;
+    } else if (level.routeChoiceMode) {
+      subtitleText =
+        gameState.lastRouteTaken === 'risky'
+          ? `Risky Shortcut completed! Hyperdrive Reward applied (-${gameState.timeBonus.toFixed(1)}s chronoshift bonus).`
+          : 'Safe Route completed! Aegis Stabilizer secured your outer-loop finish.';
+    }
 
     ui.completeTitle.textContent = `${level.code} COMPLETE`;
-    ui.completeSubtitle.textContent = level.isTutorial
-      ? 'Training complete. You have mastered movement, braking, checkpoints, hazards, and portal entry.'
-      : level.objectiveMode === 'reachExitPortal'
-        ? `Exit Portal DEST reached ${routeSummary}. Competing hazard patterns navigated!`
-        : `${level.name} cleared across all ${gameState.totalLaps} laps.`;
+    ui.completeSubtitle.textContent = subtitleText;
 
     if (unlockedNewSector && nextLevel) {
       ui.completeUnlockBanner.textContent = `UNLOCKED: ${nextLevel.code} // ${nextLevel.name.toUpperCase()}`;
@@ -1252,7 +1400,7 @@
       ui.completeUnlockBanner.classList.add('hidden');
     }
 
-    ui.completeTime.textContent = formatTime(gameState.elapsedTime);
+    ui.completeTime.textContent = formatTime(effectiveTime);
     ui.completeShield.textContent = `${Math.round((playerState.shield / playerState.maxShield) * 100)}%`;
 
     if (nextLevel && nextLevel.id <= gameState.unlockedLevel) {
@@ -1278,16 +1426,31 @@
   function updateHUD() {
     const level = gameState.currentLevel;
     ui.hudLevelName.textContent = `${level.code} // ${level.name.toUpperCase()}`;
-    ui.hudCheckpoints.textContent = `${gameState.nextCheckpointIndex} / ${level.checkpoints.length}`;
-    if (level.objectiveMode === 'reachExitPortal') {
-      ui.hudLapLabel.textContent = 'OBJECTIVE';
-      ui.hudLap.textContent =
-        gameState.nextCheckpointIndex >= level.checkpoints.length ? 'REACH DEST' : 'CP -> DEST';
+    if (level.routeChoiceMode) {
+      const cpStatus = getRouteCheckpointProgress(level);
+      ui.hudCheckpoints.textContent = `${cpStatus.clearedCount} / ${cpStatus.totalCount}`;
+      ui.hudLapLabel.textContent = 'ROUTE';
+      if (gameState.activeReward) {
+        ui.hudLap.textContent = `${gameState.activeReward.id} ${gameState.activeReward.remaining.toFixed(1)}s`;
+      } else if (gameState.chosenRoute === 'risky') {
+        ui.hudLap.textContent = 'RISK SHORTCUT';
+      } else if (gameState.chosenRoute === 'safe') {
+        ui.hudLap.textContent = 'SAFE ROUTE';
+      } else {
+        ui.hudLap.textContent = 'CHOOSE AT C2';
+      }
     } else {
-      ui.hudLapLabel.textContent = 'LAP';
-      ui.hudLap.textContent = `${gameState.lap} / ${gameState.totalLaps}`;
+      ui.hudCheckpoints.textContent = `${gameState.nextCheckpointIndex} / ${level.checkpoints.length}`;
+      if (level.objectiveMode === 'reachExitPortal') {
+        ui.hudLapLabel.textContent = 'OBJECTIVE';
+        ui.hudLap.textContent =
+          gameState.nextCheckpointIndex >= level.checkpoints.length ? 'REACH DEST' : 'CP -> DEST';
+      } else {
+        ui.hudLapLabel.textContent = 'LAP';
+        ui.hudLap.textContent = `${gameState.lap} / ${gameState.totalLaps}`;
+      }
     }
-    ui.hudTimer.textContent = formatTime(gameState.elapsedTime);
+    ui.hudTimer.textContent = formatTime(Math.max(0, gameState.elapsedTime - gameState.timeBonus));
     ui.hudSpeed.textContent = `${String(Math.round(playerState.speed)).padStart(3, '0')} u/s`;
 
     const shieldPct = Math.round((playerState.shield / playerState.maxShield) * 100);
@@ -1430,12 +1593,90 @@
     });
   }
 
+  function getPortalTimingState(portal, time) {
+    if (!portal || !portal.timed) {
+      return { state: 'open', progress: 0, remaining: Infinity };
+    }
+    const { openDuration, warnDuration, closedDuration, phase = 0 } = portal.timed;
+    const total = openDuration + warnDuration + closedDuration;
+    const shifted = (((time + phase * total) % total) + total) % total;
+
+    if (shifted < openDuration) {
+      return { state: 'open', progress: shifted / openDuration, remaining: openDuration - shifted };
+    }
+    if (shifted < openDuration + warnDuration) {
+      const w = shifted - openDuration;
+      return { state: 'warn', progress: w / warnDuration, remaining: warnDuration - w };
+    }
+    const c = shifted - openDuration - warnDuration;
+    return { state: 'closed', progress: c / closedDuration, remaining: closedDuration - c };
+  }
+
+  function getRouteCheckpointProgress(level) {
+    const cleared = gameState.clearedCheckpointIds;
+    const hasC1 = cleared.includes(1);
+    const hasC2 = cleared.includes(2);
+    const activeCheckpoints = [];
+
+    if (!hasC1) {
+      const cp1 = level.checkpoints.find((c) => c.id === 1);
+      if (cp1) activeCheckpoints.push(cp1);
+    } else if (!hasC2) {
+      const cp2 = level.checkpoints.find((c) => c.id === 2);
+      if (cp2) activeCheckpoints.push(cp2);
+    } else if (!gameState.routePortalCompleted) {
+      if (!gameState.chosenRoute) {
+        level.checkpoints.filter((c) => c.id === '3R' || c.id === '3S').forEach((c) => activeCheckpoints.push(c));
+      } else {
+        const nextBranch = level.checkpoints.find(
+          (c) => c.route === gameState.chosenRoute && !cleared.includes(c.id)
+        );
+        if (nextBranch) activeCheckpoints.push(nextBranch);
+      }
+    } else {
+      const cpExit = level.checkpoints.find((c) => c.stage === 'postPortal');
+      if (cpExit && !cleared.includes(cpExit.id)) {
+        activeCheckpoints.push(cpExit);
+      }
+    }
+
+    const totalCount = 5;
+    const cpExit = level.checkpoints.find((c) => c.stage === 'postPortal');
+    const readyForFinish = Boolean(gameState.routePortalCompleted && cpExit && cleared.includes(cpExit.id));
+
+    return {
+      activeCheckpoints,
+      clearedCount: cleared.length,
+      totalCount,
+      readyForFinish
+    };
+  }
+
+  function isRouteReadyForPortal(portal, level) {
+    if (!level.routeChoiceMode) return true;
+    const cleared = gameState.clearedCheckpointIds;
+    if (!cleared.includes(1) || !cleared.includes(2)) return false;
+    const branchCps = level.checkpoints.filter((c) => c.route === portal.route);
+    return branchCps.every((c) => cleared.includes(c.id));
+  }
+
   function activatePortal(entryPortal) {
     if (!entryPortal || entryPortal.role !== 'entrance' || playerState.portalCooldown > 0) {
       return false;
     }
 
     const level = gameState.currentLevel;
+    const portalTime = gameState.mode === GAME_MODES.PLAYING ? gameState.hazardTime : gameState.animTime;
+    const timing = getPortalTimingState(entryPortal, portalTime);
+    if (timing.state === 'closed') {
+      spawnFloatingText(entryPortal.x, entryPortal.y - 34, `PORTAL LOCKED (${timing.remaining.toFixed(1)}s)`, '#fbbf24');
+      return false;
+    }
+    if (level.routeChoiceMode && !isRouteReadyForPortal(entryPortal, level)) {
+      spawnFloatingText(entryPortal.x, entryPortal.y - 34, 'CLEAR ROUTE CHECKPOINTS', '#fbbf24');
+      return false;
+    }
+
     const exitPortal = level.portals.find((p) => p.id === entryPortal.targetId);
     const dest = entryPortal.dest || (exitPortal ? { x: exitPortal.x, y: exitPortal.y, angle: exitPortal.exitAngle } : null);
     if (!dest) return false;
@@ -1444,14 +1685,38 @@
     spawnPortalBurst(playerState.x, playerState.y, entryPortal.color);
     spawnWarpRing(entryPortal.x, entryPortal.y, entryPortal.r * 2.4, entryPortal.color);
 
+    // Apply route-specific reward before velocity projection so speed cap applies immediately
+    let rewardBoostCap = 1;
+    if (entryPortal.reward && !gameState.routePortalCompleted) {
+      const rw = entryPortal.reward;
+      if (rw.shieldBonus) {
+        playerState.shield = Math.min(playerState.maxShield, playerState.shield + rw.shieldBonus);
+      }
+      if (rw.timeBonus) {
+        gameState.timeBonus += rw.timeBonus;
+      }
+      gameState.activeReward = {
+        id: rw.id,
+        label: rw.label,
+        speedCapMultiplier: rw.speedCapMultiplier || 1,
+        accelMultiplier: rw.accelMultiplier || 1,
+        damageScale: typeof rw.damageScale === 'number' ? rw.damageScale : 1,
+        gripMultiplier: rw.gripMultiplier || 1,
+        remaining: rw.duration || 6.0,
+        color: rw.color || entryPortal.color
+      };
+      rewardBoostCap = rw.speedCapMultiplier || 1;
+    }
+
     // Velocity adjustment: boost/preserve speed & orient cleanly along destination exit axis
     const currentSpeed = Math.hypot(playerState.vx, playerState.vy);
     const multiplier = entryPortal.speedMultiplier || 1.1;
     const minExit = entryPortal.minExitSpeed || 220;
+    const effectiveMaxSpeed = CONFIG.PLAYER.MAX_SPEED * rewardBoostCap;
     const adjustedSpeed = CollisionSystem.clamp(
       Math.max(currentSpeed * multiplier, minExit),
       minExit,
-      CONFIG.PLAYER.MAX_SPEED
+      effectiveMaxSpeed
     );
 
     const exitAngle = typeof dest.angle === 'number' ? dest.angle : playerState.angle;
@@ -1469,12 +1734,22 @@
     playerState.portalCooldown = CONFIG.PLAYER.PORTAL_COOLDOWN;
 
     gameState.lastRouteTaken = entryPortal.route || null;
+    if (entryPortal.route && !gameState.chosenRoute) {
+      gameState.chosenRoute = entryPortal.route;
+    }
+    if (level.routeChoiceMode) {
+      gameState.routePortalCompleted = true;
+    }
     gameState.warpFlash = 0.85;
     gameState.activePortalId = null;
     gameState.tutorial.portalWarped = true;
 
     spawnPortalBurst(playerState.x, playerState.y, exitColor);
     spawnWarpRing(dest.x, dest.y, (exitPortal ? exitPortal.r : 26) * 2.7, exitColor);
+
+    if (entryPortal.reward && gameState.activeReward) {
+      spawnFloatingText(dest.x, dest.y - 36, gameState.activeReward.label, gameState.activeReward.color);
+    }
 
     if (level.objectiveMode === 'reachExitPortal') {
       if (gameState.nextCheckpointIndex >= level.checkpoints.length) {
@@ -1600,7 +1875,9 @@
     applyDamage(player, level, damage, nx, ny, knockback, speedFactor, color, tag) {
       if (player.invulnTimer > 0) return;
 
-      player.shield = Math.max(0, player.shield - damage);
+      const damageScale = gameState.activeReward ? gameState.activeReward.damageScale : 1;
+      const actualDamage = Math.max(1, Math.round(damage * damageScale));
+      player.shield = Math.max(0, player.shield - actualDamage);
       player.invulnTimer = CONFIG.PLAYER.HIT_INVULN_TIME;
       player.timeSinceDamage = 0;
       player.hitFlash = 1;
@@ -1611,15 +1888,27 @@
       gameState.damageFlash = 0.9;
       gameState.screenShake = Math.max(gameState.screenShake, 9);
       spawnCollisionSparks(player.x, player.y, nx, ny, 240);
-      spawnFloatingText(player.x, player.y - 22, `-${damage} ${tag}`, color);
+      spawnFloatingText(
+        player.x,
+        player.y - 22,
+        damageScale < 1 ? `-${actualDamage} ${tag} (ARMOR)` : `-${actualDamage} ${tag}`,
+        color
+      );
 
       if (player.shield <= 0) {
         // Shield overload: respawn safely at last cleared checkpoint or start
         spawnPortalBurst(player.x, player.y, '#ff2a6d');
-        const anchor =
-          gameState.nextCheckpointIndex > 0
-            ? level.checkpoints[gameState.nextCheckpointIndex - 1]
-            : level.start;
+        let anchor = level.start;
+        if (level.routeChoiceMode) {
+          if (gameState.routePortalCompleted) {
+            anchor = level.portals.find((p) => p.role === 'exit') || level.start;
+          } else if (gameState.clearedCheckpointIds.length > 0) {
+            const lastId = gameState.clearedCheckpointIds[gameState.clearedCheckpointIds.length - 1];
+            anchor = level.checkpoints.find((c) => c.id === lastId) || level.start;
+          }
+        } else if (gameState.nextCheckpointIndex > 0) {
+          anchor = level.checkpoints[gameState.nextCheckpointIndex - 1];
+        }
         player.x = anchor.x;
         player.y = anchor.y;
         player.vx = 0;
@@ -1994,8 +2283,13 @@
     playerState.braking = Boolean(down && !up && forwardVel > 25);
     playerState.reversing = Boolean(down && !up && forwardVel <= 25);
 
+    const reward = gameState.activeReward;
+    const effectiveAccel = CONFIG.PLAYER.ACCELERATION * (reward ? reward.accelMultiplier : 1);
+    const effectiveMaxSpeed = CONFIG.PLAYER.MAX_SPEED * (reward ? reward.speedCapMultiplier : 1);
+    const effectiveGrip = CONFIG.PLAYER.LATERAL_GRIP * (reward ? reward.gripMultiplier : 1);
+
     if (up) {
-      forwardVel += CONFIG.PLAYER.ACCELERATION * dt;
+      forwardVel += effectiveAccel * dt;
     } else if (down) {
       if (forwardVel > 25) {
         forwardVel = Math.max(0, forwardVel - CONFIG.PLAYER.BRAKE_DECEL * dt);
@@ -2006,7 +2300,7 @@
 
     // Friction and lateral grip
     const linearFriction = Math.exp(-CONFIG.PLAYER.LINEAR_DAMPING * dt);
-    const lateralFriction = Math.exp(-CONFIG.PLAYER.LATERAL_GRIP * dt);
+    const lateralFriction = Math.exp(-effectiveGrip * dt);
     forwardVel *= linearFriction;
     lateralVel *= lateralFriction;
 
@@ -2014,15 +2308,15 @@
     forwardVel = CollisionSystem.clamp(
       forwardVel,
       -CONFIG.PLAYER.MAX_REVERSE_SPEED,
-      CONFIG.PLAYER.MAX_SPEED
+      effectiveMaxSpeed
     );
 
     playerState.vx = dirX * forwardVel + rightX * lateralVel;
     playerState.vy = dirY * forwardVel + rightY * lateralVel;
 
     const rawSpeed = Math.hypot(playerState.vx, playerState.vy);
-    if (rawSpeed > CONFIG.PLAYER.MAX_SPEED) {
-      const scale = CONFIG.PLAYER.MAX_SPEED / rawSpeed;
+    if (rawSpeed > effectiveMaxSpeed) {
+      const scale = effectiveMaxSpeed / rawSpeed;
       playerState.vx *= scale;
       playerState.vy *= scale;
     }
@@ -2087,6 +2381,16 @@
     gameState.hazardTime += dt;
     if (gameState.exitHintCooldown > 0) {
       gameState.exitHintCooldown = Math.max(0, gameState.exitHintCooldown - dt);
+    }
+    if (gameState.portalNoticeCooldown > 0) {
+      gameState.portalNoticeCooldown = Math.max(0, gameState.portalNoticeCooldown - dt);
+    }
+    if (gameState.activeReward) {
+      gameState.activeReward.remaining = Math.max(0, gameState.activeReward.remaining - dt);
+      if (gameState.activeReward.remaining === 0) {
+        spawnFloatingText(playerState.x, playerState.y - 26, `${gameState.activeReward.id} ENDED`, '#94a3b8');
+        gameState.activeReward = null;
+      }
     }
     if (gameState.pendingExitComplete > 0) {
       gameState.pendingExitComplete = Math.max(0, gameState.pendingExitComplete - dt);
@@ -2589,14 +2893,33 @@
   }
 
   function renderCheckpoints(level) {
+    const routeProgress = level.routeChoiceMode ? getRouteCheckpointProgress(level) : null;
+
     level.checkpoints.forEach((cp, index) => {
-      const isDone = index < gameState.nextCheckpointIndex;
-      const isNext = index === gameState.nextCheckpointIndex;
-      const color = isDone
-        ? CONFIG.COLORS.CP_DONE
-        : isNext
-          ? CONFIG.COLORS.CP_NEXT
-          : CONFIG.COLORS.CP_IDLE;
+      let isDone = false;
+      let isNext = false;
+      let isExcluded = false;
+
+      if (level.routeChoiceMode) {
+        isDone = gameState.clearedCheckpointIds.includes(cp.id);
+        isNext = routeProgress.activeCheckpoints.some((a) => a.id === cp.id);
+        isExcluded = Boolean(cp.route && gameState.chosenRoute && cp.route !== gameState.chosenRoute);
+      } else {
+        isDone = index < gameState.nextCheckpointIndex;
+        isNext = index === gameState.nextCheckpointIndex;
+      }
+
+      const color = isExcluded
+        ? 'rgba(148, 163, 184, 0.2)'
+        : isDone
+          ? CONFIG.COLORS.CP_DONE
+          : isNext
+            ? cp.route === 'risky'
+              ? '#f43f98'
+              : cp.route === 'safe'
+                ? '#22d3ee'
+                : CONFIG.COLORS.CP_NEXT
+            : CONFIG.COLORS.CP_IDLE;
 
       const pulse = isNext ? 1 + Math.sin(gameState.animTime * 6) * 0.1 : 1;
 
@@ -2698,23 +3021,27 @@
       playerState.portalCooldown > 0
         ? playerState.portalCooldown / CONFIG.PLAYER.PORTAL_COOLDOWN
         : 0;
+    const portalTime = gameState.mode === GAME_MODES.PLAYING ? gameState.hazardTime : gameState.animTime;
 
     level.portals.forEach((portal) => {
       const isEntrance = portal.role === 'entrance';
-      const isHovered = gameState.activePortalId === portal.id;
+      const timing = isEntrance ? getPortalTimingState(portal, portalTime) : { state: 'open', progress: 0, remaining: Infinity };
+      const isTimedClosed = isEntrance && timing.state === 'closed';
+      const isTimedWarn = isEntrance && timing.state === 'warn';
+      const isHovered = gameState.activePortalId === portal.id && !isTimedClosed;
       const isCooling = isEntrance && cooldownRatio > 0;
-      const rot = gameState.animTime * (isEntrance ? 3.2 : -2.2);
+      const rot = gameState.animTime * (isTimedClosed ? 0.45 : isEntrance ? 3.2 : -2.2);
 
       ctx.save();
       ctx.translate(portal.x, portal.y);
 
       // Vortex core gradient
       const core = ctx.createRadialGradient(0, 0, 2, 0, 0, portal.r);
-      core.addColorStop(0, '#ffffff');
-      core.addColorStop(0.38, portal.color);
+      core.addColorStop(0, isTimedClosed ? '#94a3b8' : '#ffffff');
+      core.addColorStop(0.38, isTimedClosed ? '#475569' : portal.color);
       core.addColorStop(1, 'rgba(5, 9, 22, 0)');
       ctx.fillStyle = core;
-      ctx.globalAlpha = isCooling ? 0.3 : isHovered ? 0.98 : 0.72;
+      ctx.globalAlpha = isTimedClosed ? 0.22 : isCooling ? 0.3 : isHovered ? 0.98 : 0.72;
       ctx.beginPath();
       ctx.arc(0, 0, portal.r, 0, Math.PI * 2);
       ctx.fill();
@@ -2723,9 +3050,15 @@
       // Outer rotating segmented ring
       ctx.save();
       ctx.rotate(rot);
-      ctx.strokeStyle = isCooling ? 'rgba(148, 163, 184, 0.5)' : portal.color;
-      ctx.shadowColor = portal.color;
-      ctx.shadowBlur = isCooling ? 4 : isHovered ? 26 : 16;
+      ctx.strokeStyle = isTimedClosed
+        ? '#ff2a6d'
+        : isTimedWarn
+          ? '#fbbf24'
+          : isCooling
+            ? 'rgba(148, 163, 184, 0.5)'
+            : portal.color;
+      ctx.shadowColor = isTimedClosed ? '#ff2a6d' : isTimedWarn ? '#fbbf24' : portal.color;
+      ctx.shadowBlur = isTimedClosed || isCooling ? 4 : isHovered ? 26 : 16;
       ctx.lineWidth = isEntrance ? 3 : 3.5;
       for (let i = 0; i < 3; i++) {
         const startA = (i * Math.PI * 2) / 3;
@@ -2735,11 +3068,26 @@
       }
       ctx.restore();
 
+      // Timed portal countdown / charge ring
+      if (portal.timed) {
+        ctx.strokeStyle = isTimedClosed ? '#ff2a6d' : isTimedWarn ? '#fbbf24' : '#34d399';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(
+          0,
+          0,
+          portal.r + 7,
+          -Math.PI / 2,
+          -Math.PI / 2 + (isTimedClosed ? timing.progress : 1 - timing.progress) * Math.PI * 2
+        );
+        ctx.stroke();
+      }
+
       // Counter-rotating inner ring (inward pull on entrance, beacon pulse on exit)
       ctx.save();
       ctx.rotate(-rot * 1.4);
-      ctx.strokeStyle = '#eef6ff';
-      ctx.globalAlpha = isCooling ? 0.25 : 0.75;
+      ctx.strokeStyle = isTimedClosed ? '#94a3b8' : '#eef6ff';
+      ctx.globalAlpha = isTimedClosed || isCooling ? 0.25 : 0.75;
       ctx.lineWidth = 1.6;
       ctx.setLineDash([4, 6]);
       const innerR = isEntrance
@@ -2791,21 +3139,34 @@
 
       ctx.restore();
 
-      // Portal tag & interact prompt
+      // Portal tag, timed state & reward preview
       ctx.save();
       ctx.font = 'bold 11px Consolas, monospace';
       ctx.textAlign = 'center';
-      if (isHovered && gameState.mode === GAME_MODES.PLAYING && !isCooling) {
+      if (isTimedClosed) {
+        ctx.fillStyle = '#ff2a6d';
+        ctx.fillText(`${portal.id} LOCKED ${timing.remaining.toFixed(1)}s`, portal.x, portal.y - portal.r - 12);
+      } else if (isHovered && gameState.mode === GAME_MODES.PLAYING && !isCooling) {
         ctx.fillStyle = '#22d3ee';
         ctx.fillText(`[SPACE] WARP -> ${portal.targetId}`, portal.x, portal.y - portal.r - 12);
       } else {
-        ctx.fillStyle = isEntrance ? portal.color : '#34d399';
+        ctx.fillStyle = isTimedWarn ? '#fbbf24' : isEntrance ? portal.color : '#34d399';
+        const timedTag = portal.timed
+          ? isTimedWarn
+            ? ` CLOSING ${timing.remaining.toFixed(1)}s`
+            : ` OPEN ${timing.remaining.toFixed(1)}s`
+          : '';
         const tag = isEntrance
-          ? `${portal.id} (${portal.route === 'risky' ? 'RISK' : 'SAFE'})`
+          ? `${portal.id} (${portal.route === 'risky' ? 'RISK' : 'SAFE'})${timedTag}`
           : level.objectiveMode === 'reachExitPortal'
             ? `${portal.id} // GOAL EXIT`
             : `${portal.id} // EXIT`;
-        ctx.fillText(tag, portal.x, portal.y - portal.r - 10);
+        ctx.fillText(tag, portal.x, portal.y - portal.r - 11);
+      }
+      if (portal.reward && gameState.mode === GAME_MODES.PLAYING) {
+        ctx.font = 'bold 9.5px Consolas, monospace';
+        ctx.fillStyle = portal.reward.color;
+        ctx.fillText(portal.reward.id === 'HYPERDRIVE' ? '+SPD / -2.5s' : '+ARMOR / +GRIP', portal.x, portal.y + portal.r + 16);
       }
       ctx.restore();
     });
@@ -3008,6 +3369,20 @@
       ctx.fillRect(-14.5, 4.5, 2.5, 4);
     }
 
+    // Route reward aura ring (Hyperdrive or Aegis)
+    if (gameState.activeReward) {
+      const rw = gameState.activeReward;
+      ctx.strokeStyle = rw.color;
+      ctx.shadowColor = rw.color;
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, playerState.radius + 7, gameState.animTime * 4, gameState.animTime * 4 + Math.PI * 1.6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
     // Collision shield impact flash
     if (playerState.hitFlash > 0) {
       ctx.strokeStyle = `rgba(251, 191, 36, ${playerState.hitFlash})`;
@@ -3046,6 +3421,23 @@
     renderPlayer();
     renderFloatingTexts();
     renderWarpEffects();
+
+    // Active route reward banner inside canvas on Level 3
+    if (level.routeChoiceMode && gameState.mode === GAME_MODES.PLAYING && gameState.activeReward) {
+      const rw = gameState.activeReward;
+      ctx.save();
+      ctx.fillStyle = 'rgba(7, 14, 34, 0.85)';
+      ctx.strokeStyle = rw.color;
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(CONFIG.WIDTH * 0.5 - 165, 34, 330, 26);
+      ctx.strokeRect(CONFIG.WIDTH * 0.5 - 165, 34, 330, 26);
+      ctx.fillStyle = rw.color;
+      ctx.font = 'bold 11px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${rw.label} // ${rw.remaining.toFixed(1)}s`, CONFIG.WIDTH * 0.5, 47);
+      ctx.restore();
+    }
 
     ctx.restore();
   }

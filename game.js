@@ -13,13 +13,21 @@
     MAX_DT: 0.05,
     PLAYER: {
       RADIUS: 15,
-      ACCELERATION: 780,
+      ACCELERATION: 880,
+      BRAKE_DECEL: 1100,
       REVERSE_ACCEL: 460,
-      MAX_SPEED: 430,
-      TURN_SPEED: 4.1,
-      LINEAR_DAMPING: 2.4,
+      MAX_SPEED: 450,
+      MAX_REVERSE_SPEED: 190,
+      TURN_ACCEL: 24,
+      MAX_TURN_SPEED: 4.3,
+      TURN_DAMPING: 11,
+      LINEAR_DAMPING: 1.55,
+      LATERAL_GRIP: 5.8,
       WALL_RESTITUTION: 0.35,
-      TRAIL_LENGTH: 22
+      OBSTACLE_RESTITUTION: 0.65,
+      PORTAL_INTERACT_RADIUS: 14,
+      PORTAL_COOLDOWN: 0.45,
+      TRAIL_LENGTH: 26
     },
     COLORS: {
       BG: '#050916',
@@ -72,6 +80,12 @@
         { x: 420, y: 24, w: 36, h: 65, style: 'pylon' },
         { x: 824, y: 24, w: 36, h: 65, style: 'pylon' }
       ],
+      obstacles: [
+        { type: 'circle', x: 860, y: 115, r: 20, style: 'bumper' },
+        { type: 'circle', x: 1145, y: 210, r: 19, style: 'bumper' },
+        { type: 'circle', x: 135, y: 510, r: 19, style: 'bumper' },
+        { type: 'rect', x: 760, y: 580, w: 34, h: 48, style: 'barrier' }
+      ],
       checkpoints: [
         { id: 1, x: 1145, y: 360, r: 34 },
         { id: 2, x: 640, y: 115, r: 34 },
@@ -109,6 +123,12 @@
         { x: 740, y: 175, w: 330, h: 370, style: 'core' },
         { x: 622, y: 24, w: 36, h: 135, style: 'pylon' },
         { x: 622, y: 561, w: 36, h: 135, style: 'pylon' }
+      ],
+      obstacles: [
+        { type: 'circle', x: 115, y: 240, r: 19, style: 'bumper' },
+        { type: 'circle', x: 1165, y: 215, r: 19, style: 'bumper' },
+        { type: 'circle', x: 1165, y: 505, r: 19, style: 'bumper' },
+        { type: 'rect', x: 390, y: 602, w: 46, h: 32, style: 'barrier' }
       ],
       checkpoints: [
         { id: 1, x: 375, y: 100, r: 32 },
@@ -153,6 +173,12 @@
         { x: 624, y: 24, w: 32, h: 95, style: 'pylon' },
         { x: 624, y: 601, w: 32, h: 95, style: 'pylon' }
       ],
+      obstacles: [
+        { type: 'circle', x: 105, y: 290, r: 18, style: 'bumper' },
+        { type: 'circle', x: 1175, y: 210, r: 18, style: 'bumper' },
+        { type: 'circle', x: 1175, y: 510, r: 18, style: 'bumper' },
+        { type: 'rect', x: 495, y: 460, w: 34, h: 34, style: 'barrier' }
+      ],
       checkpoints: [
         { id: 1, x: 105, y: 88, r: 30 },
         { id: 2, x: 512, y: 185, r: 30 },
@@ -183,7 +209,8 @@
     nextCheckpointIndex: 0,
     keys: Object.create(null),
     lastCollisionTime: -1,
-    activePortalId: null
+    activePortalId: null,
+    particles: []
   };
 
   const playerState = {
@@ -192,10 +219,15 @@
     vx: 0,
     vy: 0,
     angle: 0,
+    angularVelocity: 0,
     speed: 0,
+    bankAngle: 0,
+    thrustFactor: 0,
     radius: CONFIG.PLAYER.RADIUS,
     thrusting: false,
+    braking: false,
     reversing: false,
+    hitFlash: 0,
     trail: [],
     portalCooldown: 0
   };
@@ -206,9 +238,14 @@
     playerState.vx = 0;
     playerState.vy = 0;
     playerState.angle = level.start.angle;
+    playerState.angularVelocity = 0;
     playerState.speed = 0;
+    playerState.bankAngle = 0;
+    playerState.thrustFactor = 0;
     playerState.thrusting = false;
+    playerState.braking = false;
     playerState.reversing = false;
+    playerState.hitFlash = 0;
     playerState.trail = [];
     playerState.portalCooldown = 0;
 
@@ -217,6 +254,7 @@
     gameState.nextCheckpointIndex = 0;
     gameState.lastCollisionTime = -1;
     gameState.activePortalId = null;
+    gameState.particles = [];
   }
 
   // ============================================================================
@@ -247,40 +285,44 @@
       const maxX = CONFIG.WIDTH - CONFIG.ARENA_PADDING - player.radius;
       const minY = CONFIG.ARENA_PADDING + player.radius;
       const maxY = CONFIG.HEIGHT - CONFIG.ARENA_PADDING - player.radius;
-      let collided = false;
+      const impacts = [];
 
       if (player.x < minX) {
+        const impactSpeed = Math.abs(player.vx);
         player.x = minX;
-        player.vx = Math.abs(player.vx) * CONFIG.PLAYER.WALL_RESTITUTION;
-        collided = true;
+        player.vx = impactSpeed * CONFIG.PLAYER.WALL_RESTITUTION;
+        impacts.push({ x: minX - player.radius, y: player.y, nx: 1, ny: 0, speed: impactSpeed });
       } else if (player.x > maxX) {
+        const impactSpeed = Math.abs(player.vx);
         player.x = maxX;
-        player.vx = -Math.abs(player.vx) * CONFIG.PLAYER.WALL_RESTITUTION;
-        collided = true;
+        player.vx = -impactSpeed * CONFIG.PLAYER.WALL_RESTITUTION;
+        impacts.push({ x: maxX + player.radius, y: player.y, nx: -1, ny: 0, speed: impactSpeed });
       }
 
       if (player.y < minY) {
+        const impactSpeed = Math.abs(player.vy);
         player.y = minY;
-        player.vy = Math.abs(player.vy) * CONFIG.PLAYER.WALL_RESTITUTION;
-        collided = true;
+        player.vy = impactSpeed * CONFIG.PLAYER.WALL_RESTITUTION;
+        impacts.push({ x: player.x, y: minY - player.radius, nx: 0, ny: 1, speed: impactSpeed });
       } else if (player.y > maxY) {
+        const impactSpeed = Math.abs(player.vy);
         player.y = maxY;
-        player.vy = -Math.abs(player.vy) * CONFIG.PLAYER.WALL_RESTITUTION;
-        collided = true;
+        player.vy = -impactSpeed * CONFIG.PLAYER.WALL_RESTITUTION;
+        impacts.push({ x: player.x, y: maxY + player.radius, nx: 0, ny: -1, speed: impactSpeed });
       }
 
-      return collided;
+      return impacts;
     },
 
-    resolveWallRect(player, rect) {
+    resolveRectCollision(player, rect, restitution = CONFIG.PLAYER.WALL_RESTITUTION) {
       const closestX = this.clamp(player.x, rect.x, rect.x + rect.w);
       const closestY = this.clamp(player.y, rect.y, rect.y + rect.h);
-      let dx = player.x - closestX;
-      let dy = player.y - closestY;
+      const dx = player.x - closestX;
+      const dy = player.y - closestY;
       const distSq = dx * dx + dy * dy;
 
       if (distSq >= player.radius * player.radius) {
-        return false;
+        return null;
       }
 
       let nx = 0;
@@ -293,7 +335,6 @@
         ny = dy / dist;
         penetration = player.radius - dist;
       } else {
-        // Center is inside the rect: push out through the nearest face
         const leftPen = player.x - rect.x;
         const rightPen = rect.x + rect.w - player.x;
         const topPen = player.y - rect.y;
@@ -318,27 +359,83 @@
       player.x += nx * penetration;
       player.y += ny * penetration;
 
+      let impactSpeed = 0;
       const normalVel = player.vx * nx + player.vy * ny;
       if (normalVel < 0) {
-        const impulse = -(1 + CONFIG.PLAYER.WALL_RESTITUTION) * normalVel;
+        impactSpeed = -normalVel;
+        const impulse = -(1 + restitution) * normalVel;
         player.vx += impulse * nx;
         player.vy += impulse * ny;
       }
 
-      return true;
+      return { x: closestX, y: closestY, nx, ny, speed: impactSpeed };
+    },
+
+    resolveCircleCollision(player, circle, restitution = CONFIG.PLAYER.OBSTACLE_RESTITUTION) {
+      const dx = player.x - circle.x;
+      const dy = player.y - circle.y;
+      const minDist = player.radius + circle.r;
+      const distSq = dx * dx + dy * dy;
+
+      if (distSq >= minDist * minDist) {
+        return null;
+      }
+
+      const dist = Math.sqrt(distSq);
+      const nx = dist > 1e-6 ? dx / dist : 1;
+      const ny = dist > 1e-6 ? dy / dist : 0;
+      const penetration = minDist - dist;
+
+      player.x += nx * penetration;
+      player.y += ny * penetration;
+
+      let impactSpeed = 0;
+      const normalVel = player.vx * nx + player.vy * ny;
+      if (normalVel < 0) {
+        impactSpeed = -normalVel;
+        const impulse = -(1 + restitution) * normalVel;
+        player.vx += impulse * nx;
+        player.vy += impulse * ny;
+      }
+
+      return {
+        x: circle.x + nx * circle.r,
+        y: circle.y + ny * circle.r,
+        nx,
+        ny,
+        speed: impactSpeed
+      };
     },
 
     resolveAll(player, level) {
-      let hitWall = this.resolveArenaBounds(player);
+      const impacts = this.resolveArenaBounds(player);
 
       for (let i = 0; i < level.walls.length; i++) {
-        if (this.resolveWallRect(player, level.walls[i])) {
-          hitWall = true;
-        }
+        const hit = this.resolveRectCollision(player, level.walls[i], CONFIG.PLAYER.WALL_RESTITUTION);
+        if (hit) impacts.push(hit);
       }
 
-      if (hitWall) {
+      const obstacles = level.obstacles || [];
+      for (let i = 0; i < obstacles.length; i++) {
+        const obs = obstacles[i];
+        const hit =
+          obs.type === 'circle'
+            ? this.resolveCircleCollision(player, obs, CONFIG.PLAYER.OBSTACLE_RESTITUTION)
+            : this.resolveRectCollision(player, obs, CONFIG.PLAYER.OBSTACLE_RESTITUTION);
+        if (hit) impacts.push(hit);
+      }
+
+      if (impacts.length > 0) {
         gameState.lastCollisionTime = gameState.animTime;
+        const maxImpact = impacts.reduce((m, item) => Math.max(m, item.speed), 0);
+        if (maxImpact > 45) {
+          player.hitFlash = Math.min(1, maxImpact / 260);
+          impacts.forEach((impact) => {
+            if (impact.speed > 45) {
+              spawnCollisionSparks(impact.x, impact.y, impact.nx, impact.ny, impact.speed);
+            }
+          });
+        }
       }
 
       // Checkpoint trigger check
@@ -356,13 +453,18 @@
         gameState.lap = gameState.lap < gameState.totalLaps ? gameState.lap + 1 : 1;
       }
 
-      // Portal location proximity check (hooked for Phase 2+ portal mechanics)
+      // Portal location interaction check
       let insidePortal = null;
+      let bestDistSq = Infinity;
       for (let i = 0; i < level.portals.length; i++) {
         const portal = level.portals[i];
-        if (this.circleIntersectsCircle(player.x, player.y, player.radius, portal.x, portal.y, portal.r)) {
-          insidePortal = portal.id;
-          break;
+        const interactR = portal.r + CONFIG.PLAYER.PORTAL_INTERACT_RADIUS;
+        if (this.circleIntersectsCircle(player.x, player.y, player.radius, portal.x, portal.y, interactR)) {
+          const dSq = (player.x - portal.x) ** 2 + (player.y - portal.y) ** 2;
+          if (dSq < bestDistSq) {
+            bestDistSq = dSq;
+            insidePortal = portal.id;
+          }
         }
       }
       gameState.activePortalId = insidePortal;
@@ -443,6 +545,18 @@
       pctx.lineWidth = 1.2;
       pctx.fillRect(wall.x * sx, wall.y * sy, wall.w * sx, wall.h * sy);
       pctx.strokeRect(wall.x * sx, wall.y * sy, wall.w * sx, wall.h * sy);
+    });
+
+    // Obstacles
+    (level.obstacles || []).forEach((obs) => {
+      pctx.fillStyle = '#f43f98';
+      if (obs.type === 'circle') {
+        pctx.beginPath();
+        pctx.arc(obs.x * sx, obs.y * sy, Math.max(2.2, obs.r * sx), 0, Math.PI * 2);
+        pctx.fill();
+      } else {
+        pctx.fillRect(obs.x * sx, obs.y * sy, obs.w * sx, obs.h * sy);
+      }
     });
 
     // Checkpoints
@@ -576,6 +690,8 @@
       if (gameState.mode === GAME_MODES.PLAYING || gameState.mode === GAME_MODES.PAUSED) {
         togglePause();
       }
+    } else if (code === 'Space' && !e.repeat && gameState.mode === GAME_MODES.PLAYING) {
+      interactWithPortal();
     } else if (code === 'KeyR' && gameState.mode === GAME_MODES.PLAYING) {
       resetPlayerToStart(gameState.currentLevel);
       updateHUD();
@@ -604,8 +720,102 @@
   ui.quitToMenuBtn.addEventListener('click', returnToStartScreen);
 
   // ============================================================================
-  // 7. UPDATE & PHYSICS LOOP
+  // 7. PARTICLES, PORTAL INTERACTION & VEHICLE PHYSICS LOOP
   // ============================================================================
+  function spawnParticle(x, y, vx, vy, life, size, color) {
+    gameState.particles.push({
+      x,
+      y,
+      vx,
+      vy,
+      life,
+      maxLife: life,
+      size,
+      color
+    });
+  }
+
+  function spawnCollisionSparks(x, y, nx, ny, impactSpeed) {
+    const count = Math.min(14, 5 + Math.floor(impactSpeed / 45));
+    const baseAngle = Math.atan2(ny, nx);
+    for (let i = 0; i < count; i++) {
+      const spread = (Math.random() - 0.5) * 1.9;
+      const speed = 70 + Math.random() * Math.min(240, impactSpeed * 0.9);
+      const angle = baseAngle + spread;
+      const color = i % 2 === 0 ? '#fbbf24' : '#f43f98';
+      spawnParticle(
+        x,
+        y,
+        Math.cos(angle) * speed,
+        Math.sin(angle) * speed,
+        0.22 + Math.random() * 0.2,
+        2 + Math.random() * 2.5,
+        color
+      );
+    }
+  }
+
+  function spawnPortalBurst(x, y, color) {
+    for (let i = 0; i < 18; i++) {
+      const angle = (i / 18) * Math.PI * 2 + Math.random() * 0.2;
+      const speed = 90 + Math.random() * 170;
+      spawnParticle(
+        x,
+        y,
+        Math.cos(angle) * speed,
+        Math.sin(angle) * speed,
+        0.3 + Math.random() * 0.2,
+        2.5 + Math.random() * 2.5,
+        i % 3 === 0 ? '#ffffff' : color
+      );
+    }
+  }
+
+  function interactWithPortal() {
+    if (!gameState.activePortalId || playerState.portalCooldown > 0) {
+      return false;
+    }
+
+    const level = gameState.currentLevel;
+    const entryPortal = level.portals.find((p) => p.id === gameState.activePortalId);
+    if (!entryPortal) return false;
+
+    const exitPortal = level.portals.find((p) => p.id === entryPortal.pairId);
+    if (!exitPortal) return false;
+
+    spawnPortalBurst(playerState.x, playerState.y, entryPortal.color);
+
+    const exitSpeed = Math.max(playerState.speed, 175);
+    const dirX = Math.cos(playerState.angle);
+    const dirY = Math.sin(playerState.angle);
+
+    playerState.x = exitPortal.x + dirX * 8;
+    playerState.y = exitPortal.y + dirY * 8;
+    playerState.vx = dirX * exitSpeed;
+    playerState.vy = dirY * exitSpeed;
+    playerState.trail = [];
+    playerState.portalCooldown = CONFIG.PLAYER.PORTAL_COOLDOWN;
+
+    CollisionSystem.resolveAll(playerState, level);
+    spawnPortalBurst(playerState.x, playerState.y, exitPortal.color);
+    return true;
+  }
+
+  function updateParticles(dt) {
+    for (let i = gameState.particles.length - 1; i >= 0; i--) {
+      const p = gameState.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        gameState.particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= Math.exp(-4.5 * dt);
+      p.vy *= Math.exp(-4.5 * dt);
+    }
+  }
+
   function updatePlayer(dt) {
     const keys = gameState.keys;
     const up = keys.KeyW || keys.ArrowUp;
@@ -613,29 +823,69 @@
     const left = keys.KeyA || keys.ArrowLeft;
     const right = keys.KeyD || keys.ArrowRight;
 
+    if (playerState.portalCooldown > 0) {
+      playerState.portalCooldown = Math.max(0, playerState.portalCooldown - dt);
+    }
+    if (playerState.hitFlash > 0) {
+      playerState.hitFlash = Math.max(0, playerState.hitFlash - dt * 4.5);
+    }
+
+    // Smooth steering with angular acceleration and damping
     const turnInput = (right ? 1 : 0) - (left ? 1 : 0);
-    playerState.angle += turnInput * CONFIG.PLAYER.TURN_SPEED * dt;
+    if (turnInput !== 0) {
+      playerState.angularVelocity += turnInput * CONFIG.PLAYER.TURN_ACCEL * dt;
+      playerState.angularVelocity = CollisionSystem.clamp(
+        playerState.angularVelocity,
+        -CONFIG.PLAYER.MAX_TURN_SPEED,
+        CONFIG.PLAYER.MAX_TURN_SPEED
+      );
+    } else {
+      playerState.angularVelocity *= Math.exp(-CONFIG.PLAYER.TURN_DAMPING * dt);
+    }
+
+    playerState.angle += playerState.angularVelocity * dt;
+    const targetBank = (playerState.angularVelocity / CONFIG.PLAYER.MAX_TURN_SPEED) * 0.24;
+    playerState.bankAngle += (targetBank - playerState.bankAngle) * Math.min(1, dt * 12);
 
     const dirX = Math.cos(playerState.angle);
     const dirY = Math.sin(playerState.angle);
+    const rightX = -dirY;
+    const rightY = dirX;
+
+    // Project velocity onto vehicle forward & lateral axes for crisp grip + drift
+    let forwardVel = playerState.vx * dirX + playerState.vy * dirY;
+    let lateralVel = playerState.vx * rightX + playerState.vy * rightY;
 
     playerState.thrusting = Boolean(up);
-    playerState.reversing = Boolean(down && !up);
+    playerState.braking = Boolean(down && !up && forwardVel > 25);
+    playerState.reversing = Boolean(down && !up && forwardVel <= 25);
 
     if (up) {
-      playerState.vx += dirX * CONFIG.PLAYER.ACCELERATION * dt;
-      playerState.vy += dirY * CONFIG.PLAYER.ACCELERATION * dt;
+      forwardVel += CONFIG.PLAYER.ACCELERATION * dt;
     } else if (down) {
-      playerState.vx -= dirX * CONFIG.PLAYER.REVERSE_ACCEL * dt;
-      playerState.vy -= dirY * CONFIG.PLAYER.REVERSE_ACCEL * dt;
+      if (forwardVel > 25) {
+        forwardVel = Math.max(0, forwardVel - CONFIG.PLAYER.BRAKE_DECEL * dt);
+      } else {
+        forwardVel -= CONFIG.PLAYER.REVERSE_ACCEL * dt;
+      }
     }
 
-    // Exponential velocity damping for crisp arcade control
-    const damping = Math.exp(-CONFIG.PLAYER.LINEAR_DAMPING * dt);
-    playerState.vx *= damping;
-    playerState.vy *= damping;
+    // Friction and lateral grip
+    const linearFriction = Math.exp(-CONFIG.PLAYER.LINEAR_DAMPING * dt);
+    const lateralFriction = Math.exp(-CONFIG.PLAYER.LATERAL_GRIP * dt);
+    forwardVel *= linearFriction;
+    lateralVel *= lateralFriction;
 
-    // Clamp max velocity
+    // Enforce forward & reverse velocity limits
+    forwardVel = CollisionSystem.clamp(
+      forwardVel,
+      -CONFIG.PLAYER.MAX_REVERSE_SPEED,
+      CONFIG.PLAYER.MAX_SPEED
+    );
+
+    playerState.vx = dirX * forwardVel + rightX * lateralVel;
+    playerState.vy = dirY * forwardVel + rightY * lateralVel;
+
     const rawSpeed = Math.hypot(playerState.vx, playerState.vy);
     if (rawSpeed > CONFIG.PLAYER.MAX_SPEED) {
       const scale = CONFIG.PLAYER.MAX_SPEED / rawSpeed;
@@ -650,6 +900,38 @@
 
     playerState.speed = Math.hypot(playerState.vx, playerState.vy);
 
+    // Smooth engine glow intensity (idle pulse + throttle + speed)
+    const speedRatio = playerState.speed / CONFIG.PLAYER.MAX_SPEED;
+    const targetThrust = playerState.thrusting ? 1 : Math.max(0.18, speedRatio * 0.55);
+    playerState.thrustFactor += (targetThrust - playerState.thrustFactor) * Math.min(1, dt * 10);
+
+    // Exhaust & drift particles
+    if (playerState.thrusting && Math.random() < 0.85) {
+      const nozzleSpread = (Math.random() < 0.5 ? -5 : 5);
+      const px = playerState.x - dirX * 14 + rightX * nozzleSpread;
+      const py = playerState.y - dirY * 14 + rightY * nozzleSpread;
+      const pSpeed = 90 + Math.random() * 80;
+      spawnParticle(
+        px,
+        py,
+        -dirX * pSpeed + (Math.random() - 0.5) * 35,
+        -dirY * pSpeed + (Math.random() - 0.5) * 35,
+        0.16 + Math.random() * 0.14,
+        2 + Math.random() * 2,
+        Math.random() < 0.55 ? '#22d3ee' : '#f43f98'
+      );
+    } else if ((playerState.braking || Math.abs(lateralVel) > 95) && Math.random() < 0.5) {
+      spawnParticle(
+        playerState.x - dirX * 10,
+        playerState.y - dirY * 10,
+        (Math.random() - 0.5) * 45,
+        (Math.random() - 0.5) * 45,
+        0.18,
+        2.2,
+        '#fbbf24'
+      );
+    }
+
     // Record neon thruster trail
     playerState.trail.push({ x: playerState.x, y: playerState.y });
     if (playerState.trail.length > CONFIG.PLAYER.TRAIL_LENGTH) {
@@ -659,6 +941,7 @@
 
   function update(dt) {
     gameState.animTime += dt;
+    updateParticles(dt);
 
     if (gameState.mode !== GAME_MODES.PLAYING) {
       return;
@@ -801,6 +1084,66 @@
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
         ctx.lineWidth = 1;
         ctx.strokeRect(wall.x + 8, wall.y + 8, wall.w - 16, wall.h - 16);
+      }
+      ctx.restore();
+    });
+  }
+
+  function renderObstacles(level) {
+    const obstacles = level.obstacles || [];
+    obstacles.forEach((obs) => {
+      ctx.save();
+      if (obs.type === 'circle') {
+        const pulse = 0.85 + Math.sin(gameState.animTime * 5 + obs.x) * 0.15;
+        ctx.translate(obs.x, obs.y);
+
+        // Outer warning halo
+        ctx.strokeStyle = 'rgba(244, 63, 152, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, obs.r + 4 * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Bumper core
+        ctx.fillStyle = '#1b0d2c';
+        ctx.strokeStyle = '#f43f98';
+        ctx.shadowColor = '#f43f98';
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, obs.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Rotating inner tech ring
+        ctx.shadowBlur = 0;
+        ctx.rotate(-gameState.animTime * 1.8);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, obs.r * 0.55, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        ctx.fillStyle = '#24112b';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2;
+        ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+        ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
+
+        // Hazard diagonal accent
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(obs.x + 4, obs.y + 4);
+        ctx.lineTo(obs.x + obs.w - 4, obs.y + obs.h - 4);
+        ctx.moveTo(obs.x + obs.w - 4, obs.y + 4);
+        ctx.lineTo(obs.x + 4, obs.y + obs.h - 4);
+        ctx.stroke();
       }
       ctx.restore();
     });
@@ -954,25 +1297,47 @@
       }
       ctx.restore();
 
-      // Portal ID tag
+      // Portal ID tag & Space interact prompt
       ctx.save();
       ctx.fillStyle = '#eef6ff';
       ctx.font = 'bold 11px Consolas, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(portal.id, portal.x, portal.y - portal.r - 8);
+      if (isHovered && gameState.mode === GAME_MODES.PLAYING && playerState.portalCooldown <= 0) {
+        ctx.fillStyle = '#22d3ee';
+        ctx.fillText(`[SPACE] WARP -> ${portal.pairId}`, portal.x, portal.y - portal.r - 12);
+      } else {
+        ctx.fillText(portal.id, portal.x, portal.y - portal.r - 8);
+      }
       ctx.restore();
     });
   }
 
+  function renderParticles() {
+    for (let i = 0; i < gameState.particles.length; i++) {
+      const p = gameState.particles[i];
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (0.4 + 0.6 * alpha), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function renderPlayer() {
-    // Thruster trail
+    // Dynamic thruster ribbon trail
     if (playerState.trail.length > 1) {
+      const speedAlpha = 0.2 + 0.45 * (playerState.speed / CONFIG.PLAYER.MAX_SPEED);
       for (let i = 1; i < playerState.trail.length; i++) {
         const prev = playerState.trail[i - 1];
         const curr = playerState.trail[i];
-        const alpha = (i / playerState.trail.length) * 0.45;
-        ctx.strokeStyle = `rgba(34, 211, 238, ${alpha})`;
-        ctx.lineWidth = (i / playerState.trail.length) * 8;
+        const t = i / playerState.trail.length;
+        ctx.strokeStyle = `rgba(34, 211, 238, ${t * speedAlpha})`;
+        ctx.lineWidth = t * (4 + playerState.thrustFactor * 5);
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(prev.x, prev.y);
@@ -985,44 +1350,123 @@
     ctx.translate(playerState.x, playerState.y);
     ctx.rotate(playerState.angle);
 
-    // Thruster flame
-    if (playerState.thrusting) {
-      const flameLen = 14 + Math.sin(gameState.animTime * 45) * 4;
+    // Subtle banking perspective during hard steering
+    const bankScaleY = 1 - Math.abs(playerState.bankAngle) * 0.45;
+    ctx.scale(1, bankScaleY);
+
+    // Engine reactor ambient glow
+    const engineGlowRadius = 16 + playerState.thrustFactor * 16;
+    const glowGrad = ctx.createRadialGradient(-12, 0, 1, -12, 0, engineGlowRadius);
+    glowGrad.addColorStop(0, `rgba(34, 211, 238, ${0.45 + playerState.thrustFactor * 0.4})`);
+    glowGrad.addColorStop(0.5, `rgba(244, 63, 152, ${0.22 + playerState.thrustFactor * 0.28})`);
+    glowGrad.addColorStop(1, 'rgba(5, 9, 22, 0)');
+    ctx.fillStyle = glowGrad;
+    ctx.beginPath();
+    ctx.arc(-12, 0, engineGlowRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dual thruster flames
+    const flicker = Math.sin(gameState.animTime * 52) * 3.5;
+    const flameLen = 6 + playerState.thrustFactor * 17 + (playerState.thrusting ? flicker : flicker * 0.35);
+    const nozzleOffsets = [-5.5, 5.5];
+    nozzleOffsets.forEach((ny) => {
       ctx.fillStyle = CONFIG.COLORS.PLAYER_THRUST;
       ctx.shadowColor = CONFIG.COLORS.PLAYER_THRUST;
-      ctx.shadowBlur = 14;
+      ctx.shadowBlur = 12 + playerState.thrustFactor * 8;
       ctx.beginPath();
-      ctx.moveTo(-11, -5);
-      ctx.lineTo(-11 - flameLen, 0);
-      ctx.lineTo(-11, 5);
+      ctx.moveTo(-11, ny - 2.6);
+      ctx.lineTo(-11 - flameLen, ny);
+      ctx.lineTo(-11, ny + 2.6);
       ctx.closePath();
       ctx.fill();
-    }
 
-    // Racer craft hull
+      ctx.fillStyle = '#e0faff';
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.moveTo(-11, ny - 1.3);
+      ctx.lineTo(-11 - flameLen * 0.55, ny);
+      ctx.lineTo(-11, ny + 1.3);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Metallic futuristic racer chassis
+    const hullGrad = ctx.createLinearGradient(-15, -13, 19, 13);
+    hullGrad.addColorStop(0, '#0a1935');
+    hullGrad.addColorStop(0.55, '#13315c');
+    hullGrad.addColorStop(1, '#1e4b7a');
+
     ctx.shadowColor = CONFIG.COLORS.PLAYER_PRIMARY;
-    ctx.shadowBlur = 16;
-    ctx.fillStyle = '#0f274a';
+    ctx.shadowBlur = 14 + playerState.thrustFactor * 6;
+    ctx.fillStyle = hullGrad;
     ctx.strokeStyle = CONFIG.COLORS.PLAYER_PRIMARY;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(18, 0);
-    ctx.lineTo(-13, -11);
-    ctx.lineTo(-8, 0);
-    ctx.lineTo(-13, 11);
+    ctx.moveTo(20, 0);
+    ctx.lineTo(5, -6);
+    ctx.lineTo(-7, -13);
+    ctx.lineTo(-15, -10);
+    ctx.lineTo(-10, -4);
+    ctx.lineTo(-12, 0);
+    ctx.lineTo(-10, 4);
+    ctx.lineTo(-15, 10);
+    ctx.lineTo(-7, 13);
+    ctx.lineTo(5, 6);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Canopy core
+    // Inner wing accent lines
     ctx.shadowBlur = 0;
-    ctx.fillStyle = CONFIG.COLORS.PLAYER_CORE;
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.5)';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(7, 0);
-    ctx.lineTo(-4, -4);
-    ctx.lineTo(-4, 4);
+    ctx.moveTo(3, -4);
+    ctx.lineTo(-10, -9);
+    ctx.moveTo(3, 4);
+    ctx.lineTo(-10, 9);
+    ctx.stroke();
+
+    // Cockpit visor core
+    ctx.fillStyle = CONFIG.COLORS.PLAYER_CORE;
+    ctx.shadowColor = '#22d3ee';
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.moveTo(10, 0);
+    ctx.lineTo(0, -3.5);
+    ctx.lineTo(-5, 0);
+    ctx.lineTo(0, 3.5);
     ctx.closePath();
     ctx.fill();
+
+    // Wingtip navigation strobes
+    const strobeAlpha = 0.5 + 0.5 * Math.sin(gameState.animTime * 10);
+    ctx.shadowBlur = 6;
+    ctx.fillStyle = `rgba(244, 63, 152, ${strobeAlpha})`;
+    ctx.beginPath();
+    ctx.arc(-9, -11.5, 1.8, 0, Math.PI * 2);
+    ctx.arc(-9, 11.5, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Brake / reverse tail light glow
+    if (playerState.braking || playerState.reversing) {
+      ctx.fillStyle = '#ff2a6d';
+      ctx.shadowColor = '#ff2a6d';
+      ctx.shadowBlur = 12;
+      ctx.fillRect(-14.5, -8.5, 2.5, 4);
+      ctx.fillRect(-14.5, 4.5, 2.5, 4);
+    }
+
+    // Collision shield impact flash
+    if (playerState.hitFlash > 0) {
+      ctx.strokeStyle = `rgba(251, 191, 36, ${playerState.hitFlash})`;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, playerState.radius + 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     ctx.restore();
   }
@@ -1034,8 +1478,10 @@
     renderArenaBoundary(level);
     renderStartAndFinish(level);
     renderWalls(level);
+    renderObstacles(level);
     renderCheckpoints(level);
     renderPortals(level);
+    renderParticles();
     renderPlayer();
   }
 

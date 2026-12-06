@@ -177,10 +177,9 @@
       name: 'Quantum Split',
       difficulty: 'Tactical',
       diffClass: 'diff-tactical',
-      totalLaps: 3,
-      difficulty: 'Tactical',
-      diffClass: 'diff-tactical',
-      description: 'Dive through the central hazard vault or sweep the wide right loop to reach DEST.',
+      objectiveMode: 'reachExitPortal',
+      totalLaps: 1,
+      description: 'Read competing moving lasers, twin rotators, and timed energy gates. Enter Risk or Safe portal to reach DEST.',
       accent: '#fbbf24',
       trackPath: [
         { x: 110, y: 108 },
@@ -193,7 +192,7 @@
         {
           type: 'risky',
           label: 'RISK SHORTCUT',
-          labelPos: { x: 480, y: 270 },
+          labelPos: { x: 480, y: 278 },
           color: '#f43f98',
           points: [
             { x: 480, y: 108 },
@@ -222,19 +221,18 @@
         { x: 1040, y: 195, w: 48, h: 330, style: 'pylon' }
       ],
       obstacles: [
-        // Risky shortcut dense hazards (5)
-        { type: 'circle', x: 520, y: 315, r: 18, style: 'bumper' },
-        { type: 'circle', x: 615, y: 415, r: 18, style: 'bumper' },
-        { type: 'rect', x: 690, y: 315, w: 32, h: 52, style: 'barrier' },
-        { type: 'circle', x: 795, y: 300, r: 18, style: 'bumper' },
-        { type: 'circle', x: 830, y: 420, r: 18, style: 'bumper' },
-        // Safe route sparse hazard (1)
-        { type: 'circle', x: 840, y: 108, r: 18, style: 'bumper' }
+        // Risky shortcut dense vault bumpers (5)
+        { type: 'circle', x: 458, y: 392, r: 15, style: 'bumper' },
+        { type: 'circle', x: 735, y: 270, r: 15, style: 'bumper' },
+        { type: 'circle', x: 735, y: 452, r: 15, style: 'bumper' },
+        { type: 'circle', x: 968, y: 276, r: 15, style: 'bumper' },
+        { type: 'circle', x: 968, y: 444, r: 15, style: 'bumper' },
+        // Safe route sparse pylon (1)
+        { type: 'circle', x: 760, y: 108, r: 18, style: 'bumper' }
       ],
       checkpoints: [
-        { id: 1, x: 110, y: 120, r: 32 },
-        { id: 2, x: 450, y: 615, r: 32 },
-        { id: 3, x: 110, y: 615, r: 32 }
+        { id: 1, x: 110, y: 120, r: 34 },
+        { id: 2, x: 480, y: 108, r: 34 }
       ],
       portals: [
         {
@@ -246,8 +244,8 @@
           y: 360,
           r: 25,
           color: '#f43f98',
-          speedMultiplier: 1.3,
-          minExitSpeed: 305,
+          speedMultiplier: 1.32,
+          minExitSpeed: 310,
           dest: { x: 660, y: 615, angle: Math.PI }
         },
         {
@@ -260,7 +258,7 @@
           r: 25,
           color: '#22d3ee',
           speedMultiplier: 1.08,
-          minExitSpeed: 240,
+          minExitSpeed: 245,
           dest: { x: 660, y: 615, angle: Math.PI }
         },
         {
@@ -268,73 +266,159 @@
           role: 'exit',
           x: 660,
           y: 615,
-          r: 28,
+          r: 30,
           color: '#34d399',
           exitAngle: Math.PI
         }
       ],
       hazards: [
+        // 1. Opening straight moving laser
         {
-          id: 'H2-ELEC',
+          id: 'H2-LASER-ENTRY',
+          type: 'movingLaser',
+          ax: 30,
+          ay: 250,
+          bx: 194,
+          by: 250,
+          sweepX: 0,
+          sweepY: 135,
+          period: 2.5,
+          phase: 0.0,
+          thickness: 6
+        },
+        // 2. Top approach timed plasma zone (staggered with opening laser)
+        {
+          id: 'H2-ZONE-APPROACH',
+          type: 'dangerZone',
+          shape: 'rect',
+          x: 235,
+          y: 56,
+          w: 120,
+          h: 108,
+          safeDuration: 1.65,
+          warnDuration: 0.9,
+          activeDuration: 1.1,
+          phase: 0.2
+        },
+        // 3. Risky shortcut entry electric gate
+        {
+          id: 'H2-ELEC-ENTRY',
           type: 'electricBarrier',
           x1: 428,
-          y1: 235,
+          y1: 252,
           x2: 532,
-          y2: 235,
-          safeDuration: 1.3,
+          y2: 252,
+          safeDuration: 1.35,
           warnDuration: 0.85,
           activeDuration: 1.1,
           phase: 0.0
         },
+        // 4. Risky vault sweeping laser (competes with electric gate & Rotator A)
         {
-          id: 'H2-LASER',
+          id: 'H2-LASER-VAULT-A',
           type: 'movingLaser',
-          ax: 560,
-          ay: 248,
-          bx: 560,
-          by: 480,
-          sweepX: 220,
+          ax: 552,
+          ay: 250,
+          bx: 552,
+          by: 478,
+          sweepX: 195,
           sweepY: 0,
-          period: 2.8,
-          phase: 0.2,
+          period: 2.4,
+          phase: 0.15,
           thickness: 6
         },
+        // 5. Risky vault primary rotating barrier
         {
-          id: 'H2-ROT',
+          id: 'H2-ROT-A',
           type: 'rotator',
-          cx: 855,
+          cx: 635,
           cy: 360,
           armCount: 3,
+          armLength: 64,
+          armWidth: 8,
+          angularSpeed: 2.0,
+          phase: 0.0
+        },
+        // 6. Central vault timed energy wave (bridges Rotator A and Rotator B)
+        {
+          id: 'H2-WAVE-VAULT',
+          type: 'energyWave',
+          cx: 735,
+          cy: 360,
+          minR: 14,
+          maxR: 108,
+          speed: 112,
+          interval: 3.1,
+          warnDuration: 0.75,
+          phase: 0.45,
+          thickness: 11
+        },
+        // 7. Risky vault counter-rotating barrier before R-IN
+        {
+          id: 'H2-ROT-B',
+          type: 'rotator',
+          cx: 835,
+          cy: 360,
+          armCount: 4,
           armLength: 62,
           armWidth: 8,
-          angularSpeed: -2.1,
+          angularSpeed: -1.85,
+          phase: 0.35
+        },
+        // 8. Safe route timed electric barrier
+        {
+          id: 'H2-ELEC-SAFE',
+          type: 'electricBarrier',
+          x1: 930,
+          y1: 30,
+          x2: 930,
+          y2: 188,
+          safeDuration: 1.5,
+          warnDuration: 0.85,
+          activeDuration: 1.05,
           phase: 0.4
         },
+        // 9. Safe route corner pulsing energy wave
         {
-          id: 'H2-WAVE',
+          id: 'H2-WAVE-SAFE',
           type: 'energyWave',
           cx: 1170,
-          cy: 190,
-          minR: 16,
-          maxR: 110,
-          speed: 105,
+          cy: 175,
+          minR: 14,
+          maxR: 98,
+          speed: 96,
           interval: 3.4,
-          warnDuration: 0.8,
-          phase: 0.1,
+          warnDuration: 0.85,
+          phase: 0.05,
           thickness: 12
         },
+        // 10. Safe route sweeping moving laser above S-IN
         {
-          id: 'H2-ZONE',
+          id: 'H2-LASER-SAFE',
+          type: 'movingLaser',
+          ax: 1094,
+          ay: 250,
+          bx: 1250,
+          by: 250,
+          sweepX: 0,
+          sweepY: 135,
+          period: 2.7,
+          phase: 0.45,
+          thickness: 6
+        },
+        // 11. Lower exit corridor timed plasma zone
+        {
+          id: 'H2-ZONE-EXIT',
           type: 'dangerZone',
           shape: 'rect',
-          x: 260,
-          y: 565,
-          w: 95,
-          h: 98,
-          safeDuration: 1.9,
-          warnDuration: 0.95,
-          activeDuration: 1.25,
-          phase: 0.4
+          x: 820,
+          y: 564,
+          w: 110,
+          h: 102,
+          safeDuration: 1.85,
+          warnDuration: 0.9,
+          activeDuration: 1.15,
+          phase: 0.3
         }
       ]
     },
@@ -538,6 +622,8 @@
     lastCollisionTime: -1,
     activePortalId: null,
     lastRouteTaken: null,
+    pendingExitComplete: 0,
+    exitHintCooldown: 0,
     warpFlash: 0,
     damageFlash: 0,
     screenShake: 0,
@@ -606,6 +692,8 @@
     gameState.lastCollisionTime = -1;
     gameState.activePortalId = null;
     gameState.lastRouteTaken = null;
+    gameState.pendingExitComplete = 0;
+    gameState.exitHintCooldown = 0;
     gameState.warpFlash = 0;
     gameState.damageFlash = 0;
     gameState.screenShake = 0;
@@ -833,8 +921,23 @@
         gameState.nextCheckpointIndex++;
       }
 
-      // Finish gate check when all checkpoints in current lap are cleared
-      if (
+      // Objective check: exit-portal levels complete upon reaching DEST after checkpoints
+      if (level.objectiveMode === 'reachExitPortal') {
+        const exitPortal = level.portals.find((p) => p.role === 'exit');
+        if (
+          exitPortal &&
+          this.circleIntersectsCircle(player.x, player.y, player.radius, exitPortal.x, exitPortal.y, exitPortal.r)
+        ) {
+          if (gameState.nextCheckpointIndex >= level.checkpoints.length) {
+            completeLevel();
+            return;
+          }
+          if (gameState.exitHintCooldown <= 0) {
+            spawnFloatingText(exitPortal.x, exitPortal.y - 34, 'CLEAR CHECKPOINTS FIRST', '#fbbf24');
+            gameState.exitHintCooldown = 1.1;
+          }
+        }
+      } else if (
         gameState.nextCheckpointIndex >= level.checkpoints.length &&
         this.circleIntersectsRect(player.x, player.y, player.radius, level.finishGate)
       ) {
@@ -890,6 +993,7 @@
     hudBar: document.getElementById('hudBar'),
     hudLevelName: document.getElementById('hudLevelName'),
     hudCheckpoints: document.getElementById('hudCheckpoints'),
+    hudLapLabel: document.getElementById('hudLapLabel'),
     hudLap: document.getElementById('hudLap'),
     hudTimer: document.getElementById('hudTimer'),
     hudShield: document.getElementById('hudShield'),
@@ -1127,10 +1231,19 @@
     const unlockedNewSector = gameState.unlockedLevel > prevUnlocked;
     const nextLevel = LEVELS[level.id] || null;
 
+    const routeSummary =
+      gameState.lastRouteTaken === 'risky'
+        ? 'via the Risky Shortcut'
+        : gameState.lastRouteTaken === 'safe'
+          ? 'via the Safe Route'
+          : 'across Sector 02';
+
     ui.completeTitle.textContent = `${level.code} COMPLETE`;
     ui.completeSubtitle.textContent = level.isTutorial
       ? 'Training complete. You have mastered movement, braking, checkpoints, hazards, and portal entry.'
-      : `${level.name} cleared across all ${gameState.totalLaps} laps.`;
+      : level.objectiveMode === 'reachExitPortal'
+        ? `Exit Portal DEST reached ${routeSummary}. Competing hazard patterns navigated!`
+        : `${level.name} cleared across all ${gameState.totalLaps} laps.`;
 
     if (unlockedNewSector && nextLevel) {
       ui.completeUnlockBanner.textContent = `UNLOCKED: ${nextLevel.code} // ${nextLevel.name.toUpperCase()}`;
@@ -1166,7 +1279,14 @@
     const level = gameState.currentLevel;
     ui.hudLevelName.textContent = `${level.code} // ${level.name.toUpperCase()}`;
     ui.hudCheckpoints.textContent = `${gameState.nextCheckpointIndex} / ${level.checkpoints.length}`;
-    ui.hudLap.textContent = `${gameState.lap} / ${gameState.totalLaps}`;
+    if (level.objectiveMode === 'reachExitPortal') {
+      ui.hudLapLabel.textContent = 'OBJECTIVE';
+      ui.hudLap.textContent =
+        gameState.nextCheckpointIndex >= level.checkpoints.length ? 'REACH DEST' : 'CP -> DEST';
+    } else {
+      ui.hudLapLabel.textContent = 'LAP';
+      ui.hudLap.textContent = `${gameState.lap} / ${gameState.totalLaps}`;
+    }
     ui.hudTimer.textContent = formatTime(gameState.elapsedTime);
     ui.hudSpeed.textContent = `${String(Math.round(playerState.speed)).padStart(3, '0')} u/s`;
 
@@ -1355,6 +1475,16 @@
 
     spawnPortalBurst(playerState.x, playerState.y, exitColor);
     spawnWarpRing(dest.x, dest.y, (exitPortal ? exitPortal.r : 26) * 2.7, exitColor);
+
+    if (level.objectiveMode === 'reachExitPortal') {
+      if (gameState.nextCheckpointIndex >= level.checkpoints.length) {
+        playerState.invulnTimer = 1.0;
+        gameState.pendingExitComplete = 0.38;
+        spawnFloatingText(dest.x, dest.y - 34, 'EXIT PORTAL REACHED!', '#34d399');
+      } else {
+        spawnFloatingText(dest.x, dest.y - 34, 'CLEAR CHECKPOINTS FIRST', '#fbbf24');
+      }
+    }
     return true;
   }
 
@@ -1955,6 +2085,16 @@
 
     gameState.elapsedTime += dt;
     gameState.hazardTime += dt;
+    if (gameState.exitHintCooldown > 0) {
+      gameState.exitHintCooldown = Math.max(0, gameState.exitHintCooldown - dt);
+    }
+    if (gameState.pendingExitComplete > 0) {
+      gameState.pendingExitComplete = Math.max(0, gameState.pendingExitComplete - dt);
+      if (gameState.pendingExitComplete === 0) {
+        completeLevel();
+        return;
+      }
+    }
     updatePlayer(dt);
     TutorialSystem.update(dt);
     updateHUD();
@@ -2404,28 +2544,30 @@
     const gate = level.finishGate;
     ctx.save();
 
-    // Checkered laser finish line
-    const cell = 16;
-    const cols = Math.max(1, Math.floor(gate.w / cell));
-    const rows = Math.max(1, Math.floor(gate.h / cell));
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const light = (r + c) % 2 === 0;
-        ctx.fillStyle = light ? 'rgba(52, 211, 153, 0.78)' : 'rgba(15, 23, 42, 0.85)';
-        ctx.fillRect(
-          gate.x + (c * gate.w) / cols,
-          gate.y + (r * gate.h) / rows,
-          gate.w / cols,
-          gate.h / rows
-        );
+    // Checkered laser finish line (omitted on reachExitPortal sectors)
+    if (level.objectiveMode !== 'reachExitPortal') {
+      const cell = 16;
+      const cols = Math.max(1, Math.floor(gate.w / cell));
+      const rows = Math.max(1, Math.floor(gate.h / cell));
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const light = (r + c) % 2 === 0;
+          ctx.fillStyle = light ? 'rgba(52, 211, 153, 0.78)' : 'rgba(15, 23, 42, 0.85)';
+          ctx.fillRect(
+            gate.x + (c * gate.w) / cols,
+            gate.y + (r * gate.h) / rows,
+            gate.w / cols,
+            gate.h / rows
+          );
+        }
       }
-    }
 
-    ctx.strokeStyle = CONFIG.COLORS.START_GATE;
-    ctx.shadowColor = CONFIG.COLORS.START_GATE;
-    ctx.shadowBlur = 14;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(gate.x, gate.y, gate.w, gate.h);
+      ctx.strokeStyle = CONFIG.COLORS.START_GATE;
+      ctx.shadowColor = CONFIG.COLORS.START_GATE;
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(gate.x, gate.y, gate.w, gate.h);
+    }
 
     // Starting grid pad
     const { x, y, angle } = level.start;
@@ -2632,6 +2774,21 @@
         ctx.stroke();
       }
 
+      // Objective beacon ring on Exit Portal when reachExitPortal sector is ready
+      if (!isEntrance && level.objectiveMode === 'reachExitPortal') {
+        const ready = gameState.nextCheckpointIndex >= level.checkpoints.length;
+        const pulse = 1 + Math.sin(gameState.animTime * 5) * 0.14;
+        ctx.strokeStyle = ready ? '#34d399' : 'rgba(52, 211, 153, 0.35)';
+        ctx.shadowColor = '#34d399';
+        ctx.shadowBlur = ready ? 16 : 4;
+        ctx.lineWidth = ready ? 2.2 : 1.2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, (portal.r + 12) * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
       ctx.restore();
 
       // Portal tag & interact prompt
@@ -2645,7 +2802,9 @@
         ctx.fillStyle = isEntrance ? portal.color : '#34d399';
         const tag = isEntrance
           ? `${portal.id} (${portal.route === 'risky' ? 'RISK' : 'SAFE'})`
-          : `${portal.id} // EXIT`;
+          : level.objectiveMode === 'reachExitPortal'
+            ? `${portal.id} // GOAL EXIT`
+            : `${portal.id} // EXIT`;
         ctx.fillText(tag, portal.x, portal.y - portal.r - 10);
       }
       ctx.restore();

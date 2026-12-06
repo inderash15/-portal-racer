@@ -103,6 +103,21 @@ body {
   text-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
 }
 
+.hud-value.ready {
+  color: var(--neon-green);
+  text-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
+}
+
+.hud-value.armed {
+  color: var(--neon-amber);
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+}
+
+.hud-value.cooldown {
+  color: var(--neon-magenta);
+  text-shadow: 0 0 10px rgba(244, 63, 152, 0.4);
+}
+
 .hud-btn {
   display: inline-flex;
   align-items: center;

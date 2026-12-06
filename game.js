@@ -25,8 +25,9 @@
       LATERAL_GRIP: 5.8,
       WALL_RESTITUTION: 0.35,
       OBSTACLE_RESTITUTION: 0.65,
-      PORTAL_INTERACT_RADIUS: 14,
-      PORTAL_COOLDOWN: 0.45,
+      PORTAL_INTERACT_RADIUS: 16,
+      PORTAL_TRIGGER_RATIO: 0.75,
+      PORTAL_COOLDOWN: 0.85,
       TRAIL_LENGTH: 26
     },
     COLORS: {
@@ -64,37 +65,98 @@
       name: 'Neon Circuit Alpha',
       difficulty: 'Standard',
       diffClass: 'diff-standard',
-      description: 'Wide high-speed cyber oval with twin chicanes and a cross-arena portal link.',
+      description: 'Choose the dense-hazard center shortcut or wide outer safe lane—both warp to DEST.',
       accent: '#22d3ee',
       trackPath: [
-        { x: 135, y: 115 },
-        { x: 1145, y: 115 },
-        { x: 1145, y: 605 },
-        { x: 135, y: 605 }
+        { x: 110, y: 110 },
+        { x: 1145, y: 110 },
+        { x: 1145, y: 615 },
+        { x: 110, y: 615 }
       ],
-      trackWidth: 160,
-      start: { x: 560, y: 605, angle: 0 },
-      finishGate: { x: 640, y: 515, w: 16, h: 181, orientation: 'vertical' },
+      trackWidth: 155,
+      routes: [
+        {
+          type: 'risky',
+          label: 'RISK SHORTCUT',
+          labelPos: { x: 600, y: 468 },
+          color: '#f43f98',
+          points: [
+            { x: 595, y: 615 },
+            { x: 595, y: 360 },
+            { x: 930, y: 360 }
+          ]
+        },
+        {
+          type: 'safe',
+          label: 'SAFE ROUTE',
+          labelPos: { x: 1145, y: 520 },
+          color: '#22d3ee',
+          points: [
+            { x: 595, y: 615 },
+            { x: 1145, y: 615 },
+            { x: 1145, y: 110 },
+            { x: 960, y: 108 }
+          ]
+        }
+      ],
+      start: { x: 180, y: 615, angle: 0 },
+      finishGate: { x: 245, y: 540, w: 16, h: 156, orientation: 'vertical' },
       walls: [
-        { x: 260, y: 205, w: 760, h: 310, style: 'core' },
-        { x: 420, y: 24, w: 36, h: 65, style: 'pylon' },
-        { x: 824, y: 24, w: 36, h: 65, style: 'pylon' }
+        { x: 210, y: 205, w: 330, h: 310, style: 'core' },
+        { x: 540, y: 185, w: 480, h: 55, style: 'core' },
+        { x: 660, y: 505, w: 360, h: 40, style: 'core' }
       ],
       obstacles: [
-        { type: 'circle', x: 860, y: 115, r: 20, style: 'bumper' },
-        { type: 'circle', x: 1145, y: 210, r: 19, style: 'bumper' },
-        { type: 'circle', x: 135, y: 510, r: 19, style: 'bumper' },
-        { type: 'rect', x: 760, y: 580, w: 34, h: 48, style: 'barrier' }
+        // Risky shortcut dense hazards (5)
+        { type: 'circle', x: 640, y: 455, r: 18, style: 'bumper' },
+        { type: 'circle', x: 745, y: 395, r: 18, style: 'bumper' },
+        { type: 'rect', x: 680, y: 295, w: 32, h: 46, style: 'barrier' },
+        { type: 'circle', x: 825, y: 315, r: 18, style: 'bumper' },
+        { type: 'circle', x: 855, y: 435, r: 18, style: 'bumper' },
+        // Safe route sparse hazard (1)
+        { type: 'circle', x: 1145, y: 355, r: 18, style: 'bumper' }
       ],
       checkpoints: [
-        { id: 1, x: 1145, y: 360, r: 34 },
-        { id: 2, x: 640, y: 115, r: 34 },
-        { id: 3, x: 135, y: 360, r: 34 },
-        { id: 4, x: 360, y: 605, r: 34 }
+        { id: 1, x: 470, y: 615, r: 32 },
+        { id: 2, x: 210, y: 110, r: 32 },
+        { id: 3, x: 110, y: 360, r: 32 }
       ],
       portals: [
-        { id: 'A1', pairId: 'A2', x: 960, y: 605, r: 26, color: '#22d3ee' },
-        { id: 'A2', pairId: 'A1', x: 320, y: 115, r: 26, color: '#f43f98' }
+        {
+          id: 'R-IN',
+          role: 'entrance',
+          route: 'risky',
+          targetId: 'DEST',
+          x: 945,
+          y: 360,
+          r: 25,
+          color: '#f43f98',
+          speedMultiplier: 1.28,
+          minExitSpeed: 300,
+          dest: { x: 350, y: 110, angle: Math.PI }
+        },
+        {
+          id: 'S-IN',
+          role: 'entrance',
+          route: 'safe',
+          targetId: 'DEST',
+          x: 960,
+          y: 108,
+          r: 25,
+          color: '#22d3ee',
+          speedMultiplier: 1.06,
+          minExitSpeed: 235,
+          dest: { x: 350, y: 110, angle: Math.PI }
+        },
+        {
+          id: 'DEST',
+          role: 'exit',
+          x: 350,
+          y: 110,
+          r: 28,
+          color: '#34d399',
+          exitAngle: Math.PI
+        }
       ]
     },
     {
@@ -103,44 +165,98 @@
       name: 'Quantum Split',
       difficulty: 'Tactical',
       diffClass: 'diff-tactical',
-      description: 'Twin-chamber arena split by a central energy spine and dual quantum portals.',
+      description: 'Dive through the central hazard vault or sweep the wide right loop to reach DEST.',
       accent: '#fbbf24',
       trackPath: [
-        { x: 115, y: 100 },
-        { x: 640, y: 100 },
-        { x: 640, y: 620 },
-        { x: 1165, y: 620 },
-        { x: 1165, y: 100 },
-        { x: 640, y: 100 },
-        { x: 640, y: 620 },
-        { x: 115, y: 620 }
+        { x: 110, y: 108 },
+        { x: 1170, y: 108 },
+        { x: 1170, y: 615 },
+        { x: 110, y: 615 }
       ],
       trackWidth: 145,
-      start: { x: 115, y: 530, angle: -Math.PI / 2 },
-      finishGate: { x: 24, y: 452, w: 186, h: 16, orientation: 'horizontal' },
+      routes: [
+        {
+          type: 'risky',
+          label: 'RISK SHORTCUT',
+          labelPos: { x: 480, y: 270 },
+          color: '#f43f98',
+          points: [
+            { x: 480, y: 108 },
+            { x: 480, y: 360 },
+            { x: 945, y: 360 }
+          ]
+        },
+        {
+          type: 'safe',
+          label: 'SAFE ROUTE',
+          labelPos: { x: 1170, y: 245 },
+          color: '#22d3ee',
+          points: [
+            { x: 480, y: 108 },
+            { x: 1170, y: 108 },
+            { x: 1170, y: 470 }
+          ]
+        }
+      ],
+      start: { x: 110, y: 525, angle: -Math.PI / 2 },
+      finishGate: { x: 24, y: 445, w: 176, h: 16, orientation: 'horizontal' },
       walls: [
-        { x: 210, y: 175, w: 330, h: 370, style: 'core' },
-        { x: 740, y: 175, w: 330, h: 370, style: 'core' },
-        { x: 622, y: 24, w: 36, h: 135, style: 'pylon' },
-        { x: 622, y: 561, w: 36, h: 135, style: 'pylon' }
+        { x: 200, y: 195, w: 220, h: 330, style: 'core' },
+        { x: 540, y: 195, w: 360, h: 48, style: 'core' },
+        { x: 540, y: 485, w: 360, h: 48, style: 'core' },
+        { x: 1040, y: 195, w: 48, h: 330, style: 'pylon' }
       ],
       obstacles: [
-        { type: 'circle', x: 115, y: 240, r: 19, style: 'bumper' },
-        { type: 'circle', x: 1165, y: 215, r: 19, style: 'bumper' },
-        { type: 'circle', x: 1165, y: 505, r: 19, style: 'bumper' },
-        { type: 'rect', x: 390, y: 602, w: 46, h: 32, style: 'barrier' }
+        // Risky shortcut dense hazards (5)
+        { type: 'circle', x: 520, y: 315, r: 18, style: 'bumper' },
+        { type: 'circle', x: 615, y: 415, r: 18, style: 'bumper' },
+        { type: 'rect', x: 690, y: 315, w: 32, h: 52, style: 'barrier' },
+        { type: 'circle', x: 795, y: 300, r: 18, style: 'bumper' },
+        { type: 'circle', x: 830, y: 420, r: 18, style: 'bumper' },
+        // Safe route sparse hazard (1)
+        { type: 'circle', x: 840, y: 108, r: 18, style: 'bumper' }
       ],
       checkpoints: [
-        { id: 1, x: 375, y: 100, r: 32 },
-        { id: 2, x: 640, y: 360, r: 34 },
-        { id: 3, x: 905, y: 100, r: 32 },
-        { id: 4, x: 905, y: 620, r: 32 }
+        { id: 1, x: 110, y: 120, r: 32 },
+        { id: 2, x: 450, y: 615, r: 32 },
+        { id: 3, x: 110, y: 615, r: 32 }
       ],
       portals: [
-        { id: 'A1', pairId: 'A2', x: 1165, y: 360, r: 26, color: '#22d3ee' },
-        { id: 'A2', pairId: 'A1', x: 640, y: 225, r: 26, color: '#22d3ee' },
-        { id: 'B1', pairId: 'B2', x: 640, y: 495, r: 26, color: '#a855f7' },
-        { id: 'B2', pairId: 'B1', x: 115, y: 620, r: 26, color: '#a855f7' }
+        {
+          id: 'R-IN',
+          role: 'entrance',
+          route: 'risky',
+          targetId: 'DEST',
+          x: 945,
+          y: 360,
+          r: 25,
+          color: '#f43f98',
+          speedMultiplier: 1.3,
+          minExitSpeed: 305,
+          dest: { x: 660, y: 615, angle: Math.PI }
+        },
+        {
+          id: 'S-IN',
+          role: 'entrance',
+          route: 'safe',
+          targetId: 'DEST',
+          x: 1170,
+          y: 470,
+          r: 25,
+          color: '#22d3ee',
+          speedMultiplier: 1.08,
+          minExitSpeed: 240,
+          dest: { x: 660, y: 615, angle: Math.PI }
+        },
+        {
+          id: 'DEST',
+          role: 'exit',
+          x: 660,
+          y: 615,
+          r: 28,
+          color: '#34d399',
+          exitAngle: Math.PI
+        }
       ]
     },
     {
@@ -149,48 +265,100 @@
       name: 'Hypercore Labyrinth',
       difficulty: 'Extreme',
       diffClass: 'diff-extreme',
-      description: 'Precision multi-corridor grid around the Hypercore monolith with 4 portal nodes.',
+      description: 'Thread the dense Hypercore monolith gauntlet or flank the outer lane to DEST.',
       accent: '#f43f98',
       trackPath: [
-        { x: 105, y: 88 },
-        { x: 512, y: 88 },
-        { x: 512, y: 632 },
-        { x: 768, y: 632 },
-        { x: 768, y: 88 },
-        { x: 1175, y: 88 },
+        { x: 105, y: 92 },
+        { x: 1175, y: 92 },
         { x: 1175, y: 632 },
         { x: 105, y: 632 }
       ],
-      trackWidth: 120,
+      trackWidth: 124,
+      routes: [
+        {
+          type: 'risky',
+          label: 'RISK SHORTCUT',
+          labelPos: { x: 492, y: 245 },
+          color: '#f43f98',
+          points: [
+            { x: 492, y: 92 },
+            { x: 492, y: 360 },
+            { x: 965, y: 360 }
+          ]
+        },
+        {
+          type: 'safe',
+          label: 'SAFE ROUTE',
+          labelPos: { x: 1175, y: 240 },
+          color: '#22d3ee',
+          points: [
+            { x: 492, y: 92 },
+            { x: 1175, y: 92 },
+            { x: 1175, y: 470 }
+          ]
+        }
+      ],
       start: { x: 105, y: 530, angle: -Math.PI / 2 },
       finishGate: { x: 24, y: 455, w: 166, h: 16, orientation: 'horizontal' },
       walls: [
-        { x: 190, y: 150, w: 260, h: 150, style: 'core' },
-        { x: 190, y: 420, w: 260, h: 150, style: 'core' },
-        { x: 575, y: 245, w: 130, h: 230, style: 'monolith' },
-        { x: 830, y: 150, w: 260, h: 150, style: 'core' },
-        { x: 830, y: 420, w: 260, h: 150, style: 'core' },
-        { x: 624, y: 24, w: 32, h: 95, style: 'pylon' },
-        { x: 624, y: 601, w: 32, h: 95, style: 'pylon' }
+        { x: 190, y: 160, w: 240, h: 145, style: 'core' },
+        { x: 190, y: 415, w: 240, h: 145, style: 'core' },
+        { x: 555, y: 160, w: 460, h: 44, style: 'monolith' },
+        { x: 555, y: 516, w: 460, h: 44, style: 'core' },
+        { x: 1050, y: 260, w: 36, h: 200, style: 'pylon' }
       ],
       obstacles: [
-        { type: 'circle', x: 105, y: 290, r: 18, style: 'bumper' },
-        { type: 'circle', x: 1175, y: 210, r: 18, style: 'bumper' },
-        { type: 'circle', x: 1175, y: 510, r: 18, style: 'bumper' },
-        { type: 'rect', x: 495, y: 460, w: 34, h: 34, style: 'barrier' }
+        // Risky shortcut dense hazards (6)
+        { type: 'circle', x: 590, y: 268, r: 17, style: 'bumper' },
+        { type: 'circle', x: 645, y: 448, r: 17, style: 'bumper' },
+        { type: 'rect', x: 705, y: 315, w: 32, h: 64, style: 'barrier' },
+        { type: 'circle', x: 800, y: 265, r: 17, style: 'bumper' },
+        { type: 'circle', x: 835, y: 448, r: 17, style: 'bumper' },
+        { type: 'rect', x: 885, y: 340, w: 28, h: 42, style: 'barrier' },
+        // Safe route sparse hazard (1)
+        { type: 'circle', x: 850, y: 92, r: 17, style: 'bumper' }
       ],
       checkpoints: [
-        { id: 1, x: 105, y: 88, r: 30 },
-        { id: 2, x: 512, y: 185, r: 30 },
-        { id: 3, x: 768, y: 535, r: 30 },
-        { id: 4, x: 1175, y: 360, r: 30 },
-        { id: 5, x: 512, y: 632, r: 30 }
+        { id: 1, x: 105, y: 95, r: 30 },
+        { id: 2, x: 490, y: 632, r: 30 },
+        { id: 3, x: 105, y: 632, r: 30 }
       ],
       portals: [
-        { id: 'A1', pairId: 'A2', x: 320, y: 360, r: 24, color: '#22d3ee' },
-        { id: 'A2', pairId: 'A1', x: 960, y: 88, r: 24, color: '#22d3ee' },
-        { id: 'B1', pairId: 'B2', x: 960, y: 360, r: 24, color: '#f43f98' },
-        { id: 'B2', pairId: 'B1', x: 320, y: 632, r: 24, color: '#f43f98' }
+        {
+          id: 'R-IN',
+          role: 'entrance',
+          route: 'risky',
+          targetId: 'DEST',
+          x: 965,
+          y: 360,
+          r: 24,
+          color: '#f43f98',
+          speedMultiplier: 1.32,
+          minExitSpeed: 310,
+          dest: { x: 740, y: 632, angle: Math.PI }
+        },
+        {
+          id: 'S-IN',
+          role: 'entrance',
+          route: 'safe',
+          targetId: 'DEST',
+          x: 1175,
+          y: 470,
+          r: 24,
+          color: '#22d3ee',
+          speedMultiplier: 1.08,
+          minExitSpeed: 240,
+          dest: { x: 740, y: 632, angle: Math.PI }
+        },
+        {
+          id: 'DEST',
+          role: 'exit',
+          x: 740,
+          y: 632,
+          r: 26,
+          color: '#34d399',
+          exitAngle: Math.PI
+        }
       ]
     }
   ];
@@ -210,6 +378,9 @@
     keys: Object.create(null),
     lastCollisionTime: -1,
     activePortalId: null,
+    lastRouteTaken: null,
+    warpFlash: 0,
+    warpRings: [],
     particles: []
   };
 
@@ -254,6 +425,9 @@
     gameState.nextCheckpointIndex = 0;
     gameState.lastCollisionTime = -1;
     gameState.activePortalId = null;
+    gameState.lastRouteTaken = null;
+    gameState.warpFlash = 0;
+    gameState.warpRings = [];
     gameState.particles = [];
   }
 
@@ -453,11 +627,14 @@
         gameState.lap = gameState.lap < gameState.totalLaps ? gameState.lap + 1 : 1;
       }
 
-      // Portal location interaction check
+      // Portal location interaction & sprite collision check
       let insidePortal = null;
+      let triggeredPortal = null;
       let bestDistSq = Infinity;
       for (let i = 0; i < level.portals.length; i++) {
         const portal = level.portals[i];
+        if (portal.role !== 'entrance') continue;
+
         const interactR = portal.r + CONFIG.PLAYER.PORTAL_INTERACT_RADIUS;
         if (this.circleIntersectsCircle(player.x, player.y, player.radius, portal.x, portal.y, interactR)) {
           const dSq = (player.x - portal.x) ** 2 + (player.y - portal.y) ** 2;
@@ -466,8 +643,20 @@
             insidePortal = portal.id;
           }
         }
+
+        const triggerR = portal.r * CONFIG.PLAYER.PORTAL_TRIGGER_RATIO;
+        if (
+          player.portalCooldown <= 0 &&
+          this.circleIntersectsCircle(player.x, player.y, player.radius, portal.x, portal.y, triggerR)
+        ) {
+          triggeredPortal = portal;
+        }
       }
       gameState.activePortalId = insidePortal;
+
+      if (triggeredPortal) {
+        activatePortal(triggeredPortal);
+      }
     }
   };
 
@@ -483,6 +672,7 @@
     hudCheckpoints: document.getElementById('hudCheckpoints'),
     hudLap: document.getElementById('hudLap'),
     hudTimer: document.getElementById('hudTimer'),
+    hudPortal: document.getElementById('hudPortal'),
     hudSpeed: document.getElementById('hudSpeed'),
     startScreen: document.getElementById('startScreen'),
     pauseOverlay: document.getElementById('pauseOverlay'),
@@ -527,6 +717,22 @@
     pctx.closePath();
     pctx.stroke();
     pctx.restore();
+
+    // Route branches (Risky vs Safe -> Shared Destination)
+    (level.routes || []).forEach((route) => {
+      pctx.save();
+      pctx.strokeStyle = route.color;
+      pctx.globalAlpha = 0.55;
+      pctx.lineWidth = route.type === 'risky' ? 2.2 : 1.8;
+      pctx.setLineDash(route.type === 'risky' ? [3, 2] : []);
+      pctx.beginPath();
+      route.points.forEach((pt, idx) => {
+        if (idx === 0) pctx.moveTo(pt.x * sx, pt.y * sy);
+        else pctx.lineTo(pt.x * sx, pt.y * sy);
+      });
+      pctx.stroke();
+      pctx.restore();
+    });
 
     // Arena border
     pctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
@@ -603,8 +809,8 @@
         <div class="level-desc">${level.description}</div>
         <div class="level-specs">
           <span>CP: ${level.checkpoints.length}</span>
-          <span>PORTALS: ${level.portals.length / 2} PAIR${level.portals.length > 2 ? 'S' : ''}</span>
-          <span>WALLS: ${level.walls.length}</span>
+          <span>ROUTES: 2 &#8594; DEST</span>
+          <span>HAZARDS: ${(level.obstacles || []).length}</span>
         </div>
       `;
 
@@ -673,6 +879,18 @@
     ui.hudLap.textContent = `${gameState.lap} / ${gameState.totalLaps}`;
     ui.hudTimer.textContent = formatTime(gameState.elapsedTime);
     ui.hudSpeed.textContent = `${String(Math.round(playerState.speed)).padStart(3, '0')} u/s`;
+
+    ui.hudPortal.classList.remove('ready', 'armed', 'cooldown');
+    if (playerState.portalCooldown > 0) {
+      ui.hudPortal.textContent = `CD ${playerState.portalCooldown.toFixed(1)}s`;
+      ui.hudPortal.classList.add('cooldown');
+    } else if (gameState.activePortalId) {
+      ui.hudPortal.textContent = `WARP [${gameState.activePortalId}]`;
+      ui.hudPortal.classList.add('armed');
+    } else {
+      ui.hudPortal.textContent = 'READY';
+      ui.hudPortal.classList.add('ready');
+    }
   }
 
   // ============================================================================
@@ -771,34 +989,87 @@
     }
   }
 
-  function interactWithPortal() {
-    if (!gameState.activePortalId || playerState.portalCooldown > 0) {
+  function spawnWarpRing(x, y, maxRadius, color) {
+    gameState.warpRings.push({
+      x,
+      y,
+      radius: 8,
+      maxRadius,
+      life: 0.42,
+      maxLife: 0.42,
+      color
+    });
+  }
+
+  function activatePortal(entryPortal) {
+    if (!entryPortal || entryPortal.role !== 'entrance' || playerState.portalCooldown > 0) {
       return false;
     }
 
     const level = gameState.currentLevel;
-    const entryPortal = level.portals.find((p) => p.id === gameState.activePortalId);
-    if (!entryPortal) return false;
+    const exitPortal = level.portals.find((p) => p.id === entryPortal.targetId);
+    const dest = entryPortal.dest || (exitPortal ? { x: exitPortal.x, y: exitPortal.y, angle: exitPortal.exitAngle } : null);
+    if (!dest) return false;
 
-    const exitPortal = level.portals.find((p) => p.id === entryPortal.pairId);
-    if (!exitPortal) return false;
-
+    const exitColor = exitPortal ? exitPortal.color : '#34d399';
     spawnPortalBurst(playerState.x, playerState.y, entryPortal.color);
+    spawnWarpRing(entryPortal.x, entryPortal.y, entryPortal.r * 2.4, entryPortal.color);
 
-    const exitSpeed = Math.max(playerState.speed, 175);
-    const dirX = Math.cos(playerState.angle);
-    const dirY = Math.sin(playerState.angle);
+    // Velocity adjustment: boost/preserve speed & orient cleanly along destination exit axis
+    const currentSpeed = Math.hypot(playerState.vx, playerState.vy);
+    const multiplier = entryPortal.speedMultiplier || 1.1;
+    const minExit = entryPortal.minExitSpeed || 220;
+    const adjustedSpeed = CollisionSystem.clamp(
+      Math.max(currentSpeed * multiplier, minExit),
+      minExit,
+      CONFIG.PLAYER.MAX_SPEED
+    );
 
-    playerState.x = exitPortal.x + dirX * 8;
-    playerState.y = exitPortal.y + dirY * 8;
-    playerState.vx = dirX * exitSpeed;
-    playerState.vy = dirY * exitSpeed;
+    const exitAngle = typeof dest.angle === 'number' ? dest.angle : playerState.angle;
+    const dirX = Math.cos(exitAngle);
+    const dirY = Math.sin(exitAngle);
+
+    playerState.x = dest.x + dirX * 10;
+    playerState.y = dest.y + dirY * 10;
+    playerState.angle = exitAngle;
+    playerState.angularVelocity = 0;
+    playerState.vx = dirX * adjustedSpeed;
+    playerState.vy = dirY * adjustedSpeed;
+    playerState.speed = adjustedSpeed;
     playerState.trail = [];
     playerState.portalCooldown = CONFIG.PLAYER.PORTAL_COOLDOWN;
 
-    CollisionSystem.resolveAll(playerState, level);
-    spawnPortalBurst(playerState.x, playerState.y, exitPortal.color);
+    gameState.lastRouteTaken = entryPortal.route || null;
+    gameState.warpFlash = 0.85;
+    gameState.activePortalId = null;
+
+    spawnPortalBurst(playerState.x, playerState.y, exitColor);
+    spawnWarpRing(dest.x, dest.y, (exitPortal ? exitPortal.r : 26) * 2.7, exitColor);
     return true;
+  }
+
+  function interactWithPortal() {
+    if (!gameState.activePortalId || playerState.portalCooldown > 0) {
+      return false;
+    }
+    const entryPortal = gameState.currentLevel.portals.find((p) => p.id === gameState.activePortalId);
+    return activatePortal(entryPortal);
+  }
+
+  function updateWarpEffects(dt) {
+    if (gameState.warpFlash > 0) {
+      gameState.warpFlash = Math.max(0, gameState.warpFlash - dt * 2.8);
+    }
+    for (let i = gameState.warpRings.length - 1; i >= 0; i--) {
+      const ring = gameState.warpRings[i];
+      ring.life -= dt;
+      if (ring.life <= 0) {
+        gameState.warpRings.splice(i, 1);
+      } else {
+        const progress = 1 - ring.life / ring.maxLife;
+        ring.radius = 10 + (ring.maxRadius - 10) * progress;
+      }
+    }
   }
 
   function updateParticles(dt) {
@@ -942,6 +1213,7 @@
   function update(dt) {
     gameState.animTime += dt;
     updateParticles(dt);
+    updateWarpEffects(dt);
 
     if (gameState.mode !== GAME_MODES.PLAYING) {
       return;
@@ -1239,34 +1511,78 @@
     });
   }
 
-  function renderPortals(level) {
-    // Draw subtle link lines between paired portals
-    const drawnPairs = new Set();
-    level.portals.forEach((portal) => {
-      const pairKey = [portal.id, portal.pairId].sort().join('-');
-      if (drawnPairs.has(pairKey)) return;
-      drawnPairs.add(pairKey);
-
-      const target = level.portals.find((p) => p.id === portal.pairId);
-      if (!target) return;
+  function renderDualRoutes(level) {
+    (level.routes || []).forEach((route) => {
+      if (!route.points || route.points.length < 2) return;
 
       ctx.save();
-      ctx.setLineDash([4, 10]);
-      ctx.lineDashOffset = -gameState.animTime * 35;
-      ctx.strokeStyle = 'rgba(168, 85, 247, 0.22)';
-      ctx.lineWidth = 1.5;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      // Subtle route guide ribbon
+      ctx.strokeStyle = route.color;
+      ctx.globalAlpha = route.type === 'risky' ? 0.14 : 0.12;
+      ctx.lineWidth = route.type === 'risky' ? 38 : 34;
+      ctx.beginPath();
+      route.points.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+
+      // Animated dashed center vector
+      ctx.globalAlpha = 0.55;
+      ctx.setLineDash([10, 14]);
+      ctx.lineDashOffset = -gameState.animTime * (route.type === 'risky' ? 70 : 48);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Route floor tag
+      if (route.labelPos) {
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = route.color;
+        ctx.font = 'bold 11px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(route.label, route.labelPos.x, route.labelPos.y);
+      }
+
+      ctx.restore();
+    });
+  }
+
+  function renderPortals(level) {
+    // Draw animated energy beams from entrance portals converging on shared destination
+    level.portals.forEach((portal) => {
+      if (portal.role !== 'entrance') return;
+      const dest = portal.dest || level.portals.find((p) => p.id === portal.targetId);
+      if (!dest) return;
+
+      ctx.save();
+      ctx.setLineDash([6, 12]);
+      ctx.lineDashOffset = -gameState.animTime * 48;
+      ctx.strokeStyle = portal.color;
+      ctx.globalAlpha = gameState.activePortalId === portal.id ? 0.45 : 0.2;
+      ctx.lineWidth = gameState.activePortalId === portal.id ? 2.4 : 1.5;
       ctx.beginPath();
       ctx.moveTo(portal.x, portal.y);
-      ctx.lineTo(target.x, target.y);
+      ctx.lineTo(dest.x, dest.y);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
     });
 
-    // Draw portal rings
+    // Draw entrance and exit portal rings
+    const cooldownRatio =
+      playerState.portalCooldown > 0
+        ? playerState.portalCooldown / CONFIG.PLAYER.PORTAL_COOLDOWN
+        : 0;
+
     level.portals.forEach((portal) => {
+      const isEntrance = portal.role === 'entrance';
       const isHovered = gameState.activePortalId === portal.id;
-      const rot = gameState.animTime * 2.6;
+      const isCooling = isEntrance && cooldownRatio > 0;
+      const rot = gameState.animTime * (isEntrance ? 3.2 : -2.2);
 
       ctx.save();
       ctx.translate(portal.x, portal.y);
@@ -1274,42 +1590,111 @@
       // Vortex core gradient
       const core = ctx.createRadialGradient(0, 0, 2, 0, 0, portal.r);
       core.addColorStop(0, '#ffffff');
-      core.addColorStop(0.35, portal.color);
+      core.addColorStop(0.38, portal.color);
       core.addColorStop(1, 'rgba(5, 9, 22, 0)');
       ctx.fillStyle = core;
-      ctx.globalAlpha = isHovered ? 0.95 : 0.65;
+      ctx.globalAlpha = isCooling ? 0.3 : isHovered ? 0.98 : 0.72;
       ctx.beginPath();
       ctx.arc(0, 0, portal.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
 
-      // Rotating segmented energy ring
+      // Outer rotating segmented ring
+      ctx.save();
       ctx.rotate(rot);
-      ctx.strokeStyle = portal.color;
+      ctx.strokeStyle = isCooling ? 'rgba(148, 163, 184, 0.5)' : portal.color;
       ctx.shadowColor = portal.color;
-      ctx.shadowBlur = isHovered ? 24 : 16;
-      ctx.lineWidth = 3;
+      ctx.shadowBlur = isCooling ? 4 : isHovered ? 26 : 16;
+      ctx.lineWidth = isEntrance ? 3 : 3.5;
       for (let i = 0; i < 3; i++) {
         const startA = (i * Math.PI * 2) / 3;
         ctx.beginPath();
-        ctx.arc(0, 0, portal.r, startA, startA + 1.25);
+        ctx.arc(0, 0, portal.r, startA, startA + 1.3);
         ctx.stroke();
       }
       ctx.restore();
 
-      // Portal ID tag & Space interact prompt
+      // Counter-rotating inner ring (inward pull on entrance, beacon pulse on exit)
       ctx.save();
-      ctx.fillStyle = '#eef6ff';
+      ctx.rotate(-rot * 1.4);
+      ctx.strokeStyle = '#eef6ff';
+      ctx.globalAlpha = isCooling ? 0.25 : 0.75;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 6]);
+      const innerR = isEntrance
+        ? portal.r * (0.58 - (Math.sin(gameState.animTime * 5) + 1) * 0.06)
+        : portal.r * (0.62 + Math.sin(gameState.animTime * 4) * 0.08);
+      ctx.beginPath();
+      ctx.arc(0, 0, innerR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Exit portal directional chevron
+      if (!isEntrance && typeof portal.exitAngle === 'number') {
+        ctx.save();
+        ctx.rotate(portal.exitAngle);
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(portal.r + 6, -7);
+        ctx.lineTo(portal.r + 15, 0);
+        ctx.lineTo(portal.r + 6, 7);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Cooldown radial progress arc
+      if (isCooling) {
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, portal.r + 5, -Math.PI / 2, -Math.PI / 2 + (1 - cooldownRatio) * Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+
+      // Portal tag & interact prompt
+      ctx.save();
       ctx.font = 'bold 11px Consolas, monospace';
       ctx.textAlign = 'center';
-      if (isHovered && gameState.mode === GAME_MODES.PLAYING && playerState.portalCooldown <= 0) {
+      if (isHovered && gameState.mode === GAME_MODES.PLAYING && !isCooling) {
         ctx.fillStyle = '#22d3ee';
-        ctx.fillText(`[SPACE] WARP -> ${portal.pairId}`, portal.x, portal.y - portal.r - 12);
+        ctx.fillText(`[SPACE] WARP -> ${portal.targetId}`, portal.x, portal.y - portal.r - 12);
       } else {
-        ctx.fillText(portal.id, portal.x, portal.y - portal.r - 8);
+        ctx.fillStyle = isEntrance ? portal.color : '#34d399';
+        const tag = isEntrance
+          ? `${portal.id} (${portal.route === 'risky' ? 'RISK' : 'SAFE'})`
+          : `${portal.id} // EXIT`;
+        ctx.fillText(tag, portal.x, portal.y - portal.r - 10);
       }
       ctx.restore();
     });
+  }
+
+  function renderWarpEffects() {
+    for (let i = 0; i < gameState.warpRings.length; i++) {
+      const ring = gameState.warpRings[i];
+      const alpha = Math.max(0, ring.life / ring.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = ring.color;
+      ctx.shadowColor = ring.color;
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = 3 * alpha;
+      ctx.beginPath();
+      ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (gameState.warpFlash > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(34, 211, 238, ${gameState.warpFlash * 0.14})`;
+      ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+      ctx.restore();
+    }
   }
 
   function renderParticles() {
@@ -1475,6 +1860,7 @@
     const level = gameState.currentLevel;
     renderBackgroundGrid();
     renderNeonTrack(level);
+    renderDualRoutes(level);
     renderArenaBoundary(level);
     renderStartAndFinish(level);
     renderWalls(level);
@@ -1483,6 +1869,7 @@
     renderPortals(level);
     renderParticles();
     renderPlayer();
+    renderWarpEffects();
   }
 
   // ============================================================================

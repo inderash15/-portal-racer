@@ -33,6 +33,10 @@
           <span class="hud-label">TIME</span>
           <span id="hudTimer" class="hud-value mono">00:00.00</span>
         </div>
+        <div class="hud-stat">
+          <span class="hud-label">SCORE</span>
+          <span id="hudScore" class="hud-value mono ready">0</span>
+        </div>
       </div>
 
       <div class="hud-group hud-right">
@@ -63,7 +67,7 @@
         <section id="startScreen" class="overlay-screen" aria-label="Start Screen">
           <div class="start-panel">
             <div class="brand-header">
-              <div class="brand-badge">PHASE 09 // OMEGA FINALE &amp; VICTORY ENGINE</div>
+              <div class="brand-badge">COMPLETE EDITION // 5-SECTOR QUANTUM CAMPAIGN</div>
               <h1 class="game-title">
                 <span class="title-portal">PORTAL</span>
                 <span class="title-racer">RACER</span>
@@ -119,6 +123,7 @@
             <p class="modal-subtitle">Arena simulation suspended.</p>
             <div class="modal-actions">
               <button id="resumeBtn" class="play-btn compact" type="button">RESUME</button>
+              <button id="pauseRestartBtn" class="hud-btn large" type="button">RESTART</button>
               <button id="quitToMenuBtn" class="hud-btn large" type="button">START SCREEN</button>
             </div>
           </div>
@@ -137,6 +142,10 @@
                 <span id="completeTime" class="hud-value mono">00:00.00</span>
               </div>
               <div class="hud-stat">
+                <span class="hud-label">SECTOR SCORE</span>
+                <span id="completeScore" class="hud-value mono ready">0</span>
+              </div>
+              <div class="hud-stat">
                 <span class="hud-label">SHIELD LEFT</span>
                 <span id="completeShield" class="hud-value mono ready">100%</span>
               </div>
@@ -149,12 +158,22 @@
           </div>
         </section>
 
-        <!-- Health Exhausted / Mission Failed Overlay (Level 4/5) -->
-        <section id="failOverlay" class="overlay-screen hidden" aria-label="Mission Failed">
+        <!-- Health Exhausted / Game Over Overlay (Level 4/5) -->
+        <section id="failOverlay" class="overlay-screen hidden" aria-label="Game Over">
           <div class="modal-card fail-card">
-            <div class="brand-badge fail-badge">HULL INTEGRITY CRITICAL</div>
+            <div class="brand-badge fail-badge">GAME OVER // HULL CRITICAL</div>
             <h2 id="failTitle" class="modal-title fail-title">HEALTH EXHAUSTED</h2>
             <p id="failSubtitle" class="modal-subtitle">Vehicle hull depleted before completing portal navigation.</p>
+            <div class="fail-stats">
+              <div class="hud-stat">
+                <span class="hud-label">CHECKPOINTS</span>
+                <span id="failCheckpoints" class="hud-value mono">0 / 5</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">SCORE</span>
+                <span id="failScore" class="hud-value mono">0</span>
+              </div>
+            </div>
             <div class="modal-actions">
               <button id="failRetryBtn" class="play-btn compact" type="button">RETRY SECTOR</button>
               <button id="failMenuBtn" class="hud-btn large" type="button">MENU</button>

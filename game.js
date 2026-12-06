@@ -11,6 +11,7 @@
     GRID_SIZE: 40,
     TOTAL_LAPS: 3,
     MAX_DT: 0.05,
+    MAX_PARTICLES: 180,
     PLAYER: {
       RADIUS: 15,
       ACCELERATION: 880,
@@ -1649,20 +1650,35 @@
 
     resolveAll(player, level) {
       const impacts = this.resolveArenaBounds(player);
+      const px = player.x;
+      const py = player.y;
+      const pr = player.radius;
 
       for (let i = 0; i < level.walls.length; i++) {
-        const hit = this.resolveRectCollision(player, level.walls[i], CONFIG.PLAYER.WALL_RESTITUTION);
+        const w = level.walls[i];
+        // Fast AABB broad-phase rejection before nearest-point math
+        if (px + pr < w.x || px - pr > w.x + w.w || py + pr < w.y || py - pr > w.y + w.h) {
+          continue;
+        }
+        const hit = this.resolveRectCollision(player, w, CONFIG.PLAYER.WALL_RESTITUTION);
         if (hit) impacts.push(hit);
       }
 
       const obstacles = level.obstacles || [];
       for (let i = 0; i < obstacles.length; i++) {
         const obs = obstacles[i];
-        const hit =
-          obs.type === 'circle'
-            ? this.resolveCircleCollision(player, obs, CONFIG.PLAYER.OBSTACLE_RESTITUTION)
-            : this.resolveRectCollision(player, obs, CONFIG.PLAYER.OBSTACLE_RESTITUTION);
-        if (hit) impacts.push(hit);
+        if (obs.type === 'circle') {
+          const sumR = pr + obs.r;
+          if (Math.abs(px - obs.x) >= sumR || Math.abs(py - obs.y) >= sumR) continue;
+          const hit = this.resolveCircleCollision(player, obs, CONFIG.PLAYER.OBSTACLE_RESTITUTION);
+          if (hit) impacts.push(hit);
+        } else {
+          if (px + pr < obs.x || px - pr > obs.x + obs.w || py + pr < obs.y || py - pr > obs.y + obs.h) {
+            continue;
+          }
+          const hit = this.resolveRectCollision(player, obs, CONFIG.PLAYER.OBSTACLE_RESTITUTION);
+          if (hit) impacts.push(hit);
+        }
       }
 
       if (impacts.length > 0) {
@@ -1830,6 +1846,7 @@
     hudLapLabel: document.getElementById('hudLapLabel'),
     hudLap: document.getElementById('hudLap'),
     hudTimer: document.getElementById('hudTimer'),
+    hudScore: document.getElementById('hudScore'),
     hudShieldLabel: document.getElementById('hudShieldLabel'),
     hudShield: document.getElementById('hudShield'),
     hudPortal: document.getElementById('hudPortal'),
@@ -1841,6 +1858,7 @@
     completeSubtitle: document.getElementById('completeSubtitle'),
     completeUnlockBanner: document.getElementById('completeUnlockBanner'),
     completeTime: document.getElementById('completeTime'),
+    completeScore: document.getElementById('completeScore'),
     completeShield: document.getElementById('completeShield'),
     nextLevelBtn: document.getElementById('nextLevelBtn'),
     replayBtn: document.getElementById('replayBtn'),
@@ -1848,6 +1866,8 @@
     failOverlay: document.getElementById('failOverlay'),
     failTitle: document.getElementById('failTitle'),
     failSubtitle: document.getElementById('failSubtitle'),
+    failCheckpoints: document.getElementById('failCheckpoints'),
+    failScore: document.getElementById('failScore'),
     failRetryBtn: document.getElementById('failRetryBtn'),
     failMenuBtn: document.getElementById('failMenuBtn'),
     victoryOverlay: document.getElementById('victoryOverlay'),
@@ -1871,6 +1891,7 @@
     menuBtn: document.getElementById('menuBtn'),
     resetBtn: document.getElementById('resetBtn'),
     resumeBtn: document.getElementById('resumeBtn'),
+    pauseRestartBtn: document.getElementById('pauseRestartBtn'),
     quitToMenuBtn: document.getElementById('quitToMenuBtn')
   };
 
@@ -2087,12 +2108,35 @@
     buildLevelSelector();
   }
 
+  function computeLiveScore(level, effectiveTime) {
+    const clearedCps = level.routeChoiceMode
+      ? getRouteCheckpointProgress(level).clearedCount
+      : (gameState.lap - 1) * level.checkpoints.length + gameState.nextCheckpointIndex;
+    const baseProgress = clearedCps * 250 + gameState.portalChainHistory.length * 180;
+    const routeBonus =
+      gameState.chosenRoute === 'risky' || gameState.lastRouteTaken === 'risky' || gameState.chosenRoute === 'alpha'
+        ? 650
+        : gameState.chosenRoute
+          ? 300
+          : 0;
+    const shieldBonus = Math.round((playerState.shield / Math.max(1, playerState.maxShield)) * 800);
+    const timeBonus = Math.round(Math.max(100, 1400 - effectiveTime * 28));
+    const precisionBonus = Math.max(0, 500 - gameState.damageHits * 150);
+    return baseProgress + routeBonus + shieldBonus + timeBonus + precisionBonus;
+  }
+
   function failLevel(reason) {
     const level = gameState.currentLevel;
     gameState.mode = GAME_MODES.FAILED;
     ui.tutorialBanner.classList.add('hidden');
+    const effectiveTime = Math.max(0.01, gameState.elapsedTime - gameState.timeBonus);
+    const cpStatus = level.routeChoiceMode
+      ? getRouteCheckpointProgress(level)
+      : { clearedCount: gameState.nextCheckpointIndex, totalCount: level.checkpoints.length };
     ui.failTitle.textContent = 'HEALTH EXHAUSTED';
     ui.failSubtitle.textContent = reason || `${level.code} hull integrity depleted before reaching DEST.`;
+    ui.failCheckpoints.textContent = `${cpStatus.clearedCount} / ${cpStatus.totalCount}`;
+    ui.failScore.textContent = computeLiveScore(level, effectiveTime).toLocaleString();
     ui.failOverlay.classList.remove('hidden');
   }
 
@@ -2193,6 +2237,7 @@
     }
 
     ui.completeTime.textContent = formatTime(effectiveTime);
+    ui.completeScore.textContent = (1000 + computeLiveScore(level, effectiveTime)).toLocaleString();
     ui.completeShield.textContent = `${Math.round((playerState.shield / playerState.maxShield) * 100)}%`;
 
     if (nextLevel && nextLevel.id <= gameState.unlockedLevel) {
@@ -2268,7 +2313,9 @@
         ui.hudLap.textContent = `${gameState.lap} / ${gameState.totalLaps}`;
       }
     }
-    ui.hudTimer.textContent = formatTime(Math.max(0, gameState.elapsedTime - gameState.timeBonus));
+    const effectiveHudTime = Math.max(0, gameState.elapsedTime - gameState.timeBonus);
+    ui.hudTimer.textContent = formatTime(effectiveHudTime);
+    ui.hudScore.textContent = computeLiveScore(level, effectiveHudTime).toLocaleString();
     ui.hudSpeed.textContent = `${String(Math.round(playerState.speed)).padStart(3, '0')} u/s`;
 
     const shieldPct = Math.round((playerState.shield / playerState.maxShield) * 100);
@@ -2327,9 +2374,13 @@
       }
     } else if (code === 'Space' && !e.repeat && gameState.mode === GAME_MODES.PLAYING) {
       interactWithPortal();
-    } else if (code === 'KeyR' && gameState.mode === GAME_MODES.PLAYING) {
-      resetPlayerToStart(gameState.currentLevel);
-      updateHUD();
+    } else if (
+      code === 'KeyR' &&
+      (gameState.mode === GAME_MODES.PLAYING ||
+        gameState.mode === GAME_MODES.PAUSED ||
+        gameState.mode === GAME_MODES.FAILED)
+    ) {
+      startGame();
     } else if (code === 'Enter' && gameState.mode === GAME_MODES.START) {
       startGame();
     }
@@ -2353,6 +2404,7 @@
     updateHUD();
   });
   ui.resumeBtn.addEventListener('click', togglePause);
+  ui.pauseRestartBtn.addEventListener('click', startGame);
   ui.quitToMenuBtn.addEventListener('click', returnToStartScreen);
   ui.nextLevelBtn.addEventListener('click', () => {
     const nextIndex = Math.min(LEVELS.length - 1, gameState.selectedLevelIndex + 1);
@@ -2370,6 +2422,9 @@
   // 7. PARTICLES, PORTAL INTERACTION & VEHICLE PHYSICS LOOP
   // ============================================================================
   function spawnParticle(x, y, vx, vy, life, size, color) {
+    if (gameState.particles.length >= CONFIG.MAX_PARTICLES) {
+      gameState.particles.shift();
+    }
     gameState.particles.push({
       x,
       y,
@@ -2886,6 +2941,10 @@
         player.y = anchor.y;
         player.vx = 0;
         player.vy = 0;
+        player.angularVelocity = 0;
+        if (anchor === level.start) {
+          player.angle = level.start.angle;
+        }
         player.trail = [];
         player.shield = player.maxShield;
         player.invulnTimer = 1.35;
@@ -2896,20 +2955,30 @@
 
     resolveHazards(player, level, time) {
       const hazards = level.hazards || [];
+      const px = player.x;
+      const py = player.y;
+      const pr = player.radius;
+
       for (let i = 0; i < hazards.length; i++) {
         const h = hazards[i];
         const evalState = this.evaluate(h, time);
 
         if (h.type === 'movingLaser') {
+          const hitR = pr + h.thickness * 0.5;
+          const minX = Math.min(evalState.x1, evalState.x2) - hitR;
+          const maxX = Math.max(evalState.x1, evalState.x2) + hitR;
+          const minY = Math.min(evalState.y1, evalState.y2) - hitR;
+          const maxY = Math.max(evalState.y1, evalState.y2) + hitR;
+          if (px < minX || px > maxX || py < minY || py > maxY) continue;
+
           const info = CollisionSystem.pointToSegmentInfo(
-            player.x,
-            player.y,
+            px,
+            py,
             evalState.x1,
             evalState.y1,
             evalState.x2,
             evalState.y2
           );
-          const hitR = player.radius + h.thickness * 0.5;
           if (info.distSq <= hitR * hitR) {
             this.applyDamage(
               player,
@@ -2924,8 +2993,14 @@
             );
           }
         } else if (h.type === 'electricBarrier' && evalState.state === 'active') {
-          const info = CollisionSystem.pointToSegmentInfo(player.x, player.y, h.x1, h.y1, h.x2, h.y2);
-          const hitR = player.radius + 5;
+          const hitR = pr + 5;
+          const minX = Math.min(h.x1, h.x2) - hitR;
+          const maxX = Math.max(h.x1, h.x2) + hitR;
+          const minY = Math.min(h.y1, h.y2) - hitR;
+          const maxY = Math.max(h.y1, h.y2) + hitR;
+          if (px < minX || px > maxX || py < minY || py > maxY) continue;
+
+          const info = CollisionSystem.pointToSegmentInfo(px, py, h.x1, h.y1, h.x2, h.y2);
           if (info.distSq <= hitR * hitR) {
             this.applyDamage(
               player,
@@ -2940,10 +3015,13 @@
             );
           }
         } else if (h.type === 'rotator') {
+          const maxReach = pr + h.armLength + h.armWidth * 0.5;
+          if (Math.abs(px - h.cx) > maxReach || Math.abs(py - h.cy) > maxReach) continue;
+
           // Central hub collision
-          if (CollisionSystem.circleIntersectsCircle(player.x, player.y, player.radius, h.cx, h.cy, 12)) {
-            const dx = player.x - h.cx;
-            const dy = player.y - h.cy;
+          if (CollisionSystem.circleIntersectsCircle(px, py, pr, h.cx, h.cy, 12)) {
+            const dx = px - h.cx;
+            const dy = py - h.cy;
             const len = Math.hypot(dx, dy) || 1;
             this.applyDamage(
               player,
@@ -2961,8 +3039,8 @@
           // Rotating blades
           for (let a = 0; a < evalState.arms.length; a++) {
             const arm = evalState.arms[a];
-            const info = CollisionSystem.pointToSegmentInfo(player.x, player.y, h.cx, h.cy, arm.x2, arm.y2);
-            const hitR = player.radius + h.armWidth * 0.5;
+            const info = CollisionSystem.pointToSegmentInfo(px, py, h.cx, h.cy, arm.x2, arm.y2);
+            const hitR = pr + h.armWidth * 0.5;
             if (info.distSq <= hitR * hitR) {
               this.applyDamage(
                 player,
@@ -2979,10 +3057,13 @@
             }
           }
         } else if (h.type === 'energyWave' && evalState.state === 'active') {
-          const dx = player.x - h.cx;
-          const dy = player.y - h.cy;
+          const waveMargin = evalState.radius + pr + h.thickness * 0.5;
+          if (Math.abs(px - h.cx) > waveMargin || Math.abs(py - h.cy) > waveMargin) continue;
+
+          const dx = px - h.cx;
+          const dy = py - h.cy;
           const dist = Math.hypot(dx, dy);
-          if (Math.abs(dist - evalState.radius) <= player.radius + h.thickness * 0.5) {
+          if (Math.abs(dist - evalState.radius) <= pr + h.thickness * 0.5) {
             const nx = dist > 1e-4 ? dx / dist : 1;
             const ny = dist > 1e-4 ? dy / dist : 0;
             this.applyDamage(
@@ -2998,9 +3079,12 @@
             );
           }
         } else if (h.type === 'rotatingLaser') {
-          if (CollisionSystem.circleIntersectsCircle(player.x, player.y, player.radius, h.cx, h.cy, 11)) {
-            const dx = player.x - h.cx;
-            const dy = player.y - h.cy;
+          const maxReach = pr + h.beamLength + h.thickness * 0.5;
+          if (Math.abs(px - h.cx) > maxReach || Math.abs(py - h.cy) > maxReach) continue;
+
+          if (CollisionSystem.circleIntersectsCircle(px, py, pr, h.cx, h.cy, 11)) {
+            const dx = px - h.cx;
+            const dy = py - h.cy;
             const len = Math.hypot(dx, dy) || 1;
             this.applyDamage(
               player,
@@ -3017,8 +3101,8 @@
           }
           for (let a = 0; a < evalState.arms.length; a++) {
             const arm = evalState.arms[a];
-            const info = CollisionSystem.pointToSegmentInfo(player.x, player.y, h.cx, h.cy, arm.x2, arm.y2);
-            const hitR = player.radius + h.thickness * 0.5;
+            const info = CollisionSystem.pointToSegmentInfo(px, py, h.cx, h.cy, arm.x2, arm.y2);
+            const hitR = pr + h.thickness * 0.5;
             if (info.distSq <= hitR * hitR) {
               this.applyDamage(
                 player,
@@ -3035,6 +3119,7 @@
             }
           }
         } else if (h.type === 'changingSafeZone') {
+          if (px + pr < h.x || px - pr > h.x + h.w || py + pr < h.y || py - pr > h.y + h.h) continue;
           for (let s = 0; s < evalState.rects.length; s++) {
             if (s === evalState.safeIndex) continue;
             const rect = evalState.rects[s];
@@ -3442,12 +3527,18 @@
   // ============================================================================
   // 8. CANVAS RENDERING SYSTEM
   // ============================================================================
-  function renderBackgroundGrid() {
-    ctx.fillStyle = CONFIG.COLORS.BG;
-    ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+  let staticGridCanvas = null;
 
-    // Subtle radial arena glow
-    const bgGrad = ctx.createRadialGradient(
+  function buildStaticGridCanvas() {
+    const off = document.createElement('canvas');
+    off.width = CONFIG.WIDTH;
+    off.height = CONFIG.HEIGHT;
+    const octx = off.getContext('2d');
+
+    octx.fillStyle = CONFIG.COLORS.BG;
+    octx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+
+    const bgGrad = octx.createRadialGradient(
       CONFIG.WIDTH * 0.5,
       CONFIG.HEIGHT * 0.5,
       60,
@@ -3457,25 +3548,45 @@
     );
     bgGrad.addColorStop(0, 'rgba(34, 211, 238, 0.08)');
     bgGrad.addColorStop(1, 'rgba(5, 9, 22, 0)');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+    octx.fillStyle = bgGrad;
+    octx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
 
-    // Cyber grid lines
-    ctx.lineWidth = 1;
+    // Batch grid paths (minor and major) into 2 single stroke passes
+    octx.lineWidth = 1;
+    octx.strokeStyle = CONFIG.COLORS.GRID;
+    octx.beginPath();
     for (let x = 0; x <= CONFIG.WIDTH; x += CONFIG.GRID_SIZE) {
-      ctx.strokeStyle = x % 160 === 0 ? CONFIG.COLORS.GRID_MAJOR : CONFIG.COLORS.GRID;
-      ctx.beginPath();
-      ctx.moveTo(x + 0.5, 0);
-      ctx.lineTo(x + 0.5, CONFIG.HEIGHT);
-      ctx.stroke();
+      if (x % 160 === 0) continue;
+      octx.moveTo(x + 0.5, 0);
+      octx.lineTo(x + 0.5, CONFIG.HEIGHT);
     }
     for (let y = 0; y <= CONFIG.HEIGHT; y += CONFIG.GRID_SIZE) {
-      ctx.strokeStyle = y % 160 === 0 ? CONFIG.COLORS.GRID_MAJOR : CONFIG.COLORS.GRID;
-      ctx.beginPath();
-      ctx.moveTo(0, y + 0.5);
-      ctx.lineTo(CONFIG.WIDTH, y + 0.5);
-      ctx.stroke();
+      if (y % 160 === 0) continue;
+      octx.moveTo(0, y + 0.5);
+      octx.lineTo(CONFIG.WIDTH, y + 0.5);
     }
+    octx.stroke();
+
+    octx.strokeStyle = CONFIG.COLORS.GRID_MAJOR;
+    octx.beginPath();
+    for (let x = 0; x <= CONFIG.WIDTH; x += 160) {
+      octx.moveTo(x + 0.5, 0);
+      octx.lineTo(x + 0.5, CONFIG.HEIGHT);
+    }
+    for (let y = 0; y <= CONFIG.HEIGHT; y += 160) {
+      octx.moveTo(0, y + 0.5);
+      octx.lineTo(CONFIG.WIDTH, y + 0.5);
+    }
+    octx.stroke();
+
+    staticGridCanvas = off;
+  }
+
+  function renderBackgroundGrid() {
+    if (!staticGridCanvas) {
+      buildStaticGridCanvas();
+    }
+    ctx.drawImage(staticGridCanvas, 0, 0);
   }
 
   function renderNeonTrack(level) {
@@ -4109,17 +4220,22 @@
   }
 
   function renderPortals(level) {
-    // Draw animated energy beams from entrance portals converging on shared destination
+    const portalTime = gameState.mode === GAME_MODES.PLAYING ? gameState.hazardTime : gameState.animTime;
+
+    // Draw animated energy beams from entrance portals converging on their targets
     level.portals.forEach((portal) => {
       if (portal.role !== 'entrance') return;
       const dest = portal.dest || level.portals.find((p) => p.id === portal.targetId);
       if (!dest) return;
 
+      const beamTiming = getPortalTimingState(portal, portalTime);
+      const beamJammed = beamTiming.state === 'jammed';
+
       ctx.save();
-      ctx.setLineDash([6, 12]);
-      ctx.lineDashOffset = -gameState.animTime * 48;
-      ctx.strokeStyle = portal.color;
-      ctx.globalAlpha = gameState.activePortalId === portal.id ? 0.45 : 0.2;
+      ctx.setLineDash(beamJammed ? [3, 14] : [6, 12]);
+      ctx.lineDashOffset = -gameState.animTime * (beamJammed ? 90 : 48);
+      ctx.strokeStyle = beamJammed ? '#ff2a6d' : portal.color;
+      ctx.globalAlpha = beamJammed ? 0.35 : gameState.activePortalId === portal.id ? 0.45 : 0.2;
       ctx.lineWidth = gameState.activePortalId === portal.id ? 2.4 : 1.5;
       ctx.beginPath();
       ctx.moveTo(portal.x, portal.y);
@@ -4134,7 +4250,6 @@
       playerState.portalCooldown > 0
         ? playerState.portalCooldown / CONFIG.PLAYER.PORTAL_COOLDOWN
         : 0;
-    const portalTime = gameState.mode === GAME_MODES.PLAYING ? gameState.hazardTime : gameState.animTime;
 
     level.portals.forEach((portal) => {
       const isEntrance = portal.role === 'entrance';
@@ -4323,66 +4438,63 @@
   }
 
   function renderWarpEffects() {
-    for (let i = 0; i < gameState.warpRings.length; i++) {
-      const ring = gameState.warpRings[i];
-      const alpha = Math.max(0, ring.life / ring.maxLife);
+    if (gameState.warpRings.length > 0) {
       ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.strokeStyle = ring.color;
-      ctx.shadowColor = ring.color;
-      ctx.shadowBlur = 16;
-      ctx.lineWidth = 3 * alpha;
-      ctx.beginPath();
-      ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.shadowBlur = 14;
+      for (let i = 0; i < gameState.warpRings.length; i++) {
+        const ring = gameState.warpRings[i];
+        const alpha = Math.max(0, ring.life / ring.maxLife);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = ring.color;
+        ctx.shadowColor = ring.color;
+        ctx.lineWidth = 3 * alpha;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
     if (gameState.warpFlash > 0) {
-      ctx.save();
       ctx.fillStyle = `rgba(34, 211, 238, ${gameState.warpFlash * 0.14})`;
       ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
-      ctx.restore();
     }
 
     if (gameState.damageFlash > 0) {
-      ctx.save();
       ctx.fillStyle = `rgba(255, 42, 109, ${gameState.damageFlash * 0.2})`;
       ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
-      ctx.restore();
     }
   }
 
   function renderFloatingTexts() {
+    if (gameState.floatingTexts.length === 0) return;
+    ctx.save();
+    ctx.font = 'bold 12px Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.shadowBlur = 8;
     for (let i = 0; i < gameState.floatingTexts.length; i++) {
       const ft = gameState.floatingTexts[i];
-      const alpha = Math.max(0, ft.life / ft.maxLife);
-      ctx.save();
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
       ctx.fillStyle = ft.color;
       ctx.shadowColor = ft.color;
-      ctx.shadowBlur = 8;
-      ctx.font = 'bold 12px Consolas, monospace';
-      ctx.textAlign = 'center';
       ctx.fillText(ft.text, ft.x, ft.y);
-      ctx.restore();
     }
+    ctx.restore();
   }
 
   function renderParticles() {
+    if (gameState.particles.length === 0) return;
+    ctx.save();
     for (let i = 0; i < gameState.particles.length; i++) {
       const p = gameState.particles[i];
       const alpha = Math.max(0, p.life / p.maxLife);
-      ctx.save();
       ctx.globalAlpha = alpha;
       ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color;
-      ctx.shadowBlur = 8;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size * (0.4 + 0.6 * alpha), 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
     }
+    ctx.restore();
   }
 
   function renderPlayer() {
@@ -4611,6 +4723,7 @@
   }
 
   function init() {
+    buildStaticGridCanvas();
     selectLevel(0);
     buildLevelSelector();
     window.requestAnimationFrame(gameLoop);

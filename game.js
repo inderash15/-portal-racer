@@ -28,7 +28,18 @@
       PORTAL_INTERACT_RADIUS: 16,
       PORTAL_TRIGGER_RATIO: 0.75,
       PORTAL_COOLDOWN: 0.85,
-      TRAIL_LENGTH: 26
+      TRAIL_LENGTH: 26,
+      MAX_SHIELD: 100,
+      HIT_INVULN_TIME: 0.75,
+      SHIELD_REGEN_DELAY: 3.5,
+      SHIELD_REGEN_RATE: 10
+    },
+    HAZARDS: {
+      LASER_DAMAGE: 22,
+      ROTATOR_DAMAGE: 18,
+      ELECTRIC_DAMAGE: 25,
+      WAVE_DAMAGE: 16,
+      DANGER_ZONE_DAMAGE: 24
     },
     COLORS: {
       BG: '#050916',
@@ -157,6 +168,70 @@
           color: '#34d399',
           exitAngle: Math.PI
         }
+      ],
+      hazards: [
+        {
+          id: 'H1-ELEC',
+          type: 'electricBarrier',
+          x1: 548,
+          y1: 472,
+          x2: 652,
+          y2: 472,
+          safeDuration: 1.5,
+          warnDuration: 0.9,
+          activeDuration: 1.2,
+          phase: 0.1
+        },
+        {
+          id: 'H1-LASER',
+          type: 'movingLaser',
+          ax: 745,
+          ay: 246,
+          bx: 745,
+          by: 500,
+          sweepX: 135,
+          sweepY: 0,
+          period: 3.2,
+          phase: 0.0,
+          thickness: 6
+        },
+        {
+          id: 'H1-ZONE',
+          type: 'dangerZone',
+          shape: 'rect',
+          x: 842,
+          y: 268,
+          w: 66,
+          h: 178,
+          safeDuration: 1.8,
+          warnDuration: 1.0,
+          activeDuration: 1.3,
+          phase: 0.5
+        },
+        {
+          id: 'H1-WAVE',
+          type: 'energyWave',
+          cx: 1145,
+          cy: 235,
+          minR: 16,
+          maxR: 112,
+          speed: 96,
+          interval: 3.6,
+          warnDuration: 0.85,
+          phase: 0.25,
+          thickness: 12
+        },
+        {
+          id: 'H1-ROT',
+          type: 'rotator',
+          cx: 116,
+          cy: 235,
+          armCount: 2,
+          armLength: 54,
+          armWidth: 8,
+          angularSpeed: 1.75,
+          phase: 0.0
+        }
       ]
     },
     {
@@ -256,6 +331,70 @@
           r: 28,
           color: '#34d399',
           exitAngle: Math.PI
+        }
+      ],
+      hazards: [
+        {
+          id: 'H2-ELEC',
+          type: 'electricBarrier',
+          x1: 428,
+          y1: 235,
+          x2: 532,
+          y2: 235,
+          safeDuration: 1.3,
+          warnDuration: 0.85,
+          activeDuration: 1.1,
+          phase: 0.0
+        },
+        {
+          id: 'H2-LASER',
+          type: 'movingLaser',
+          ax: 560,
+          ay: 248,
+          bx: 560,
+          by: 480,
+          sweepX: 220,
+          sweepY: 0,
+          period: 2.8,
+          phase: 0.2,
+          thickness: 6
+        },
+        {
+          id: 'H2-ROT',
+          type: 'rotator',
+          cx: 855,
+          cy: 360,
+          armCount: 3,
+          armLength: 62,
+          armWidth: 8,
+          angularSpeed: -2.1,
+          phase: 0.4
+        },
+        {
+          id: 'H2-WAVE',
+          type: 'energyWave',
+          cx: 1170,
+          cy: 190,
+          minR: 16,
+          maxR: 110,
+          speed: 105,
+          interval: 3.4,
+          warnDuration: 0.8,
+          phase: 0.1,
+          thickness: 12
+        },
+        {
+          id: 'H2-ZONE',
+          type: 'dangerZone',
+          shape: 'rect',
+          x: 260,
+          y: 565,
+          w: 95,
+          h: 98,
+          safeDuration: 1.9,
+          warnDuration: 0.95,
+          activeDuration: 1.25,
+          phase: 0.4
         }
       ]
     },
@@ -359,6 +498,83 @@
           color: '#34d399',
           exitAngle: Math.PI
         }
+      ],
+      hazards: [
+        {
+          id: 'H3-ELEC',
+          type: 'electricBarrier',
+          x1: 438,
+          y1: 210,
+          x2: 548,
+          y2: 210,
+          safeDuration: 1.2,
+          warnDuration: 0.8,
+          activeDuration: 1.2,
+          phase: 0.35
+        },
+        {
+          id: 'H3-LASER',
+          type: 'movingLaser',
+          ax: 580,
+          ay: 208,
+          bx: 580,
+          by: 512,
+          sweepX: 180,
+          sweepY: 0,
+          period: 2.5,
+          phase: 0.0,
+          thickness: 6
+        },
+        {
+          id: 'H3-ROT',
+          type: 'rotator',
+          cx: 830,
+          cy: 360,
+          armCount: 4,
+          armLength: 66,
+          armWidth: 8,
+          angularSpeed: 2.35,
+          phase: 0.2
+        },
+        {
+          id: 'H3-ZONE-1',
+          type: 'dangerZone',
+          shape: 'rect',
+          x: 750,
+          y: 238,
+          w: 80,
+          h: 76,
+          safeDuration: 1.4,
+          warnDuration: 0.85,
+          activeDuration: 1.25,
+          phase: 0.7
+        },
+        {
+          id: 'H3-WAVE',
+          type: 'energyWave',
+          cx: 1175,
+          cy: 205,
+          minR: 16,
+          maxR: 115,
+          speed: 115,
+          interval: 3.1,
+          warnDuration: 0.75,
+          phase: 0.15,
+          thickness: 12
+        },
+        {
+          id: 'H3-ZONE-2',
+          type: 'dangerZone',
+          shape: 'rect',
+          x: 265,
+          y: 582,
+          w: 96,
+          h: 96,
+          safeDuration: 1.6,
+          warnDuration: 0.9,
+          activeDuration: 1.3,
+          phase: 0.25
+        }
       ]
     }
   ];
@@ -372,6 +588,7 @@
     currentLevel: LEVELS[0],
     elapsedTime: 0,
     animTime: 0,
+    hazardTime: 0,
     lap: 1,
     totalLaps: CONFIG.TOTAL_LAPS,
     nextCheckpointIndex: 0,
@@ -380,7 +597,10 @@
     activePortalId: null,
     lastRouteTaken: null,
     warpFlash: 0,
+    damageFlash: 0,
+    screenShake: 0,
     warpRings: [],
+    floatingTexts: [],
     particles: []
   };
 
@@ -399,6 +619,10 @@
     braking: false,
     reversing: false,
     hitFlash: 0,
+    shield: CONFIG.PLAYER.MAX_SHIELD,
+    maxShield: CONFIG.PLAYER.MAX_SHIELD,
+    invulnTimer: 0,
+    timeSinceDamage: 0,
     trail: [],
     portalCooldown: 0
   };
@@ -417,17 +641,25 @@
     playerState.braking = false;
     playerState.reversing = false;
     playerState.hitFlash = 0;
+    playerState.shield = CONFIG.PLAYER.MAX_SHIELD;
+    playerState.maxShield = CONFIG.PLAYER.MAX_SHIELD;
+    playerState.invulnTimer = 0;
+    playerState.timeSinceDamage = 0;
     playerState.trail = [];
     playerState.portalCooldown = 0;
 
     gameState.elapsedTime = 0;
+    gameState.hazardTime = 0;
     gameState.lap = 1;
     gameState.nextCheckpointIndex = 0;
     gameState.lastCollisionTime = -1;
     gameState.activePortalId = null;
     gameState.lastRouteTaken = null;
     gameState.warpFlash = 0;
+    gameState.damageFlash = 0;
+    gameState.screenShake = 0;
     gameState.warpRings = [];
+    gameState.floatingTexts = [];
     gameState.particles = [];
   }
 
@@ -452,6 +684,30 @@
       const dx = cx - closestX;
       const dy = cy - closestY;
       return dx * dx + dy * dy < cr * cr;
+    },
+
+    pointToSegmentInfo(px, py, ax, ay, bx, by) {
+      const abx = bx - ax;
+      const aby = by - ay;
+      const abLenSq = abx * abx + aby * aby;
+      const t = abLenSq > 1e-6 ? this.clamp(((px - ax) * abx + (py - ay) * aby) / abLenSq, 0, 1) : 0;
+      const closestX = ax + abx * t;
+      const closestY = ay + aby * t;
+      const dx = px - closestX;
+      const dy = py - closestY;
+      const distSq = dx * dx + dy * dy;
+      const dist = Math.sqrt(distSq);
+      let nx = 0;
+      let ny = -1;
+      if (dist > 1e-6) {
+        nx = dx / dist;
+        ny = dy / dist;
+      } else if (abLenSq > 1e-6) {
+        const len = Math.sqrt(abLenSq);
+        nx = -aby / len;
+        ny = abx / len;
+      }
+      return { distSq, dist, closestX, closestY, nx, ny };
     },
 
     resolveArenaBounds(player) {
@@ -672,6 +928,7 @@
     hudCheckpoints: document.getElementById('hudCheckpoints'),
     hudLap: document.getElementById('hudLap'),
     hudTimer: document.getElementById('hudTimer'),
+    hudShield: document.getElementById('hudShield'),
     hudPortal: document.getElementById('hudPortal'),
     hudSpeed: document.getElementById('hudSpeed'),
     startScreen: document.getElementById('startScreen'),
@@ -880,6 +1137,17 @@
     ui.hudTimer.textContent = formatTime(gameState.elapsedTime);
     ui.hudSpeed.textContent = `${String(Math.round(playerState.speed)).padStart(3, '0')} u/s`;
 
+    const shieldPct = Math.round((playerState.shield / playerState.maxShield) * 100);
+    ui.hudShield.textContent = `${shieldPct}%`;
+    ui.hudShield.classList.remove('ready', 'armed', 'cooldown');
+    if (shieldPct > 60) {
+      ui.hudShield.classList.add('ready');
+    } else if (shieldPct > 30) {
+      ui.hudShield.classList.add('armed');
+    } else {
+      ui.hudShield.classList.add('cooldown');
+    }
+
     ui.hudPortal.classList.remove('ready', 'armed', 'cooldown');
     if (playerState.portalCooldown > 0) {
       ui.hudPortal.textContent = `CD ${playerState.portalCooldown.toFixed(1)}s`;
@@ -1056,9 +1324,282 @@
     return activatePortal(entryPortal);
   }
 
+  function spawnFloatingText(x, y, text, color) {
+    gameState.floatingTexts.push({
+      x,
+      y,
+      text,
+      color,
+      life: 0.95,
+      maxLife: 0.95
+    });
+  }
+
+  // ============================================================================
+  // 7B. DYNAMIC HAZARD SYSTEM (Independent of Portal Activation)
+  // ============================================================================
+  const HazardSystem = {
+    getCycleState(safeDuration, warnDuration, activeDuration, phase, time) {
+      const total = safeDuration + warnDuration + activeDuration;
+      const shifted = (((time + phase * total) % total) + total) % total;
+
+      if (shifted < safeDuration) {
+        return { state: 'safe', progress: shifted / safeDuration, remaining: safeDuration - shifted };
+      }
+      if (shifted < safeDuration + warnDuration) {
+        const w = shifted - safeDuration;
+        return { state: 'warn', progress: w / warnDuration, remaining: warnDuration - w };
+      }
+      const a = shifted - safeDuration - warnDuration;
+      return { state: 'active', progress: a / activeDuration, remaining: activeDuration - a };
+    },
+
+    evaluate(hazard, time) {
+      if (hazard.type === 'movingLaser') {
+        const u = 0.5 - 0.5 * Math.cos(((time / hazard.period) + (hazard.phase || 0)) * Math.PI * 2);
+        return {
+          state: 'active',
+          nearTurn: u < 0.08 || u > 0.92,
+          x1: hazard.ax + hazard.sweepX * u,
+          y1: hazard.ay + hazard.sweepY * u,
+          x2: hazard.bx + hazard.sweepX * u,
+          y2: hazard.by + hazard.sweepY * u
+        };
+      }
+
+      if (hazard.type === 'rotator') {
+        const baseAngle = time * hazard.angularSpeed + (hazard.phase || 0) * Math.PI * 2;
+        const arms = [];
+        for (let i = 0; i < hazard.armCount; i++) {
+          const a = baseAngle + (i * Math.PI * 2) / hazard.armCount;
+          arms.push({
+            x2: hazard.cx + Math.cos(a) * hazard.armLength,
+            y2: hazard.cy + Math.sin(a) * hazard.armLength
+          });
+        }
+        return { state: 'active', baseAngle, arms };
+      }
+
+      if (hazard.type === 'electricBarrier') {
+        return this.getCycleState(
+          hazard.safeDuration,
+          hazard.warnDuration,
+          hazard.activeDuration,
+          hazard.phase || 0,
+          time
+        );
+      }
+
+      if (hazard.type === 'dangerZone') {
+        return this.getCycleState(
+          hazard.safeDuration,
+          hazard.warnDuration,
+          hazard.activeDuration,
+          hazard.phase || 0,
+          time
+        );
+      }
+
+      if (hazard.type === 'energyWave') {
+        const interval = hazard.interval;
+        const shifted = (((time + (hazard.phase || 0) * interval) % interval) + interval) % interval;
+        const travelTime = (hazard.maxR - hazard.minR) / hazard.speed;
+        if (shifted < travelTime) {
+          return {
+            state: 'active',
+            radius: hazard.minR + shifted * hazard.speed,
+            progress: shifted / travelTime
+          };
+        }
+        const idleLeft = interval - shifted;
+        if (idleLeft <= hazard.warnDuration) {
+          return {
+            state: 'warn',
+            radius: hazard.minR,
+            progress: 1 - idleLeft / hazard.warnDuration
+          };
+        }
+        return { state: 'safe', radius: hazard.minR, progress: 0 };
+      }
+
+      return { state: 'safe' };
+    },
+
+    applyDamage(player, level, damage, nx, ny, knockback, speedFactor, color, tag) {
+      if (player.invulnTimer > 0) return;
+
+      player.shield = Math.max(0, player.shield - damage);
+      player.invulnTimer = CONFIG.PLAYER.HIT_INVULN_TIME;
+      player.timeSinceDamage = 0;
+      player.hitFlash = 1;
+
+      player.vx = player.vx * speedFactor + nx * knockback;
+      player.vy = player.vy * speedFactor + ny * knockback;
+
+      gameState.damageFlash = 0.9;
+      gameState.screenShake = Math.max(gameState.screenShake, 9);
+      spawnCollisionSparks(player.x, player.y, nx, ny, 240);
+      spawnFloatingText(player.x, player.y - 22, `-${damage} ${tag}`, color);
+
+      if (player.shield <= 0) {
+        // Shield overload: respawn safely at last cleared checkpoint or start
+        spawnPortalBurst(player.x, player.y, '#ff2a6d');
+        const anchor =
+          gameState.nextCheckpointIndex > 0
+            ? level.checkpoints[gameState.nextCheckpointIndex - 1]
+            : level.start;
+        player.x = anchor.x;
+        player.y = anchor.y;
+        player.vx = 0;
+        player.vy = 0;
+        player.trail = [];
+        player.shield = player.maxShield;
+        player.invulnTimer = 1.35;
+        spawnPortalBurst(player.x, player.y, '#22d3ee');
+        spawnFloatingText(player.x, player.y - 28, 'SHIELD OVERLOAD // RESPAWN', '#ff2a6d');
+      }
+    },
+
+    resolveHazards(player, level, time) {
+      const hazards = level.hazards || [];
+      for (let i = 0; i < hazards.length; i++) {
+        const h = hazards[i];
+        const evalState = this.evaluate(h, time);
+
+        if (h.type === 'movingLaser') {
+          const info = CollisionSystem.pointToSegmentInfo(
+            player.x,
+            player.y,
+            evalState.x1,
+            evalState.y1,
+            evalState.x2,
+            evalState.y2
+          );
+          const hitR = player.radius + h.thickness * 0.5;
+          if (info.distSq <= hitR * hitR) {
+            this.applyDamage(
+              player,
+              level,
+              CONFIG.HAZARDS.LASER_DAMAGE,
+              info.nx,
+              info.ny,
+              210,
+              0.55,
+              '#ff2a6d',
+              'LASER'
+            );
+          }
+        } else if (h.type === 'electricBarrier' && evalState.state === 'active') {
+          const info = CollisionSystem.pointToSegmentInfo(player.x, player.y, h.x1, h.y1, h.x2, h.y2);
+          const hitR = player.radius + 5;
+          if (info.distSq <= hitR * hitR) {
+            this.applyDamage(
+              player,
+              level,
+              CONFIG.HAZARDS.ELECTRIC_DAMAGE,
+              info.nx,
+              info.ny,
+              250,
+              0.45,
+              '#a855f7',
+              'SHOCK'
+            );
+          }
+        } else if (h.type === 'rotator') {
+          // Central hub collision
+          if (CollisionSystem.circleIntersectsCircle(player.x, player.y, player.radius, h.cx, h.cy, 12)) {
+            const dx = player.x - h.cx;
+            const dy = player.y - h.cy;
+            const len = Math.hypot(dx, dy) || 1;
+            this.applyDamage(
+              player,
+              level,
+              CONFIG.HAZARDS.ROTATOR_DAMAGE,
+              dx / len,
+              dy / len,
+              220,
+              0.5,
+              '#fbbf24',
+              'BLADE'
+            );
+            continue;
+          }
+          // Rotating blades
+          for (let a = 0; a < evalState.arms.length; a++) {
+            const arm = evalState.arms[a];
+            const info = CollisionSystem.pointToSegmentInfo(player.x, player.y, h.cx, h.cy, arm.x2, arm.y2);
+            const hitR = player.radius + h.armWidth * 0.5;
+            if (info.distSq <= hitR * hitR) {
+              this.applyDamage(
+                player,
+                level,
+                CONFIG.HAZARDS.ROTATOR_DAMAGE,
+                info.nx,
+                info.ny,
+                235,
+                0.55,
+                '#fbbf24',
+                'BLADE'
+              );
+              break;
+            }
+          }
+        } else if (h.type === 'energyWave' && evalState.state === 'active') {
+          const dx = player.x - h.cx;
+          const dy = player.y - h.cy;
+          const dist = Math.hypot(dx, dy);
+          if (Math.abs(dist - evalState.radius) <= player.radius + h.thickness * 0.5) {
+            const nx = dist > 1e-4 ? dx / dist : 1;
+            const ny = dist > 1e-4 ? dy / dist : 0;
+            this.applyDamage(
+              player,
+              level,
+              CONFIG.HAZARDS.WAVE_DAMAGE,
+              nx,
+              ny,
+              195,
+              0.68,
+              '#22d3ee',
+              'WAVE'
+            );
+          }
+        } else if (h.type === 'dangerZone' && evalState.state === 'active') {
+          const hit =
+            h.shape === 'circle'
+              ? CollisionSystem.circleIntersectsCircle(player.x, player.y, player.radius, h.x, h.y, h.r)
+              : CollisionSystem.circleIntersectsRect(player.x, player.y, player.radius, h);
+          if (hit) {
+            const cx = h.shape === 'circle' ? h.x : h.x + h.w * 0.5;
+            const cy = h.shape === 'circle' ? h.y : h.y + h.h * 0.5;
+            const dx = player.x - cx;
+            const dy = player.y - cy;
+            const len = Math.hypot(dx, dy) || 1;
+            this.applyDamage(
+              player,
+              level,
+              CONFIG.HAZARDS.DANGER_ZONE_DAMAGE,
+              dx / len,
+              dy / len,
+              180,
+              0.5,
+              '#f43f98',
+              'PLASMA'
+            );
+          }
+        }
+      }
+    }
+  };
+
   function updateWarpEffects(dt) {
     if (gameState.warpFlash > 0) {
       gameState.warpFlash = Math.max(0, gameState.warpFlash - dt * 2.8);
+    }
+    if (gameState.damageFlash > 0) {
+      gameState.damageFlash = Math.max(0, gameState.damageFlash - dt * 2.6);
+    }
+    if (gameState.screenShake > 0) {
+      gameState.screenShake = Math.max(0, gameState.screenShake - dt * 28);
     }
     for (let i = gameState.warpRings.length - 1; i >= 0; i--) {
       const ring = gameState.warpRings[i];
@@ -1068,6 +1609,15 @@
       } else {
         const progress = 1 - ring.life / ring.maxLife;
         ring.radius = 10 + (ring.maxRadius - 10) * progress;
+      }
+    }
+    for (let i = gameState.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = gameState.floatingTexts[i];
+      ft.life -= dt;
+      if (ft.life <= 0) {
+        gameState.floatingTexts.splice(i, 1);
+      } else {
+        ft.y -= 28 * dt;
       }
     }
   }
@@ -1097,8 +1647,23 @@
     if (playerState.portalCooldown > 0) {
       playerState.portalCooldown = Math.max(0, playerState.portalCooldown - dt);
     }
+    if (playerState.invulnTimer > 0) {
+      playerState.invulnTimer = Math.max(0, playerState.invulnTimer - dt);
+    }
     if (playerState.hitFlash > 0) {
       playerState.hitFlash = Math.max(0, playerState.hitFlash - dt * 4.5);
+    }
+
+    // Passive shield recharge after brief out-of-combat window
+    playerState.timeSinceDamage += dt;
+    if (
+      playerState.shield < playerState.maxShield &&
+      playerState.timeSinceDamage >= CONFIG.PLAYER.SHIELD_REGEN_DELAY
+    ) {
+      playerState.shield = Math.min(
+        playerState.maxShield,
+        playerState.shield + CONFIG.PLAYER.SHIELD_REGEN_RATE * dt
+      );
     }
 
     // Smooth steering with angular acceleration and damping
@@ -1168,6 +1733,7 @@
     playerState.y += playerState.vy * dt;
 
     CollisionSystem.resolveAll(playerState, gameState.currentLevel);
+    HazardSystem.resolveHazards(playerState, gameState.currentLevel, gameState.hazardTime);
 
     playerState.speed = Math.hypot(playerState.vx, playerState.vy);
 
@@ -1220,6 +1786,7 @@
     }
 
     gameState.elapsedTime += dt;
+    gameState.hazardTime += dt;
     updatePlayer(dt);
     updateHUD();
   }
@@ -1417,6 +1984,249 @@
         ctx.lineTo(obs.x + 4, obs.y + obs.h - 4);
         ctx.stroke();
       }
+      ctx.restore();
+    });
+  }
+
+  function renderHazards(level) {
+    const hazards = level.hazards || [];
+    const time = gameState.mode === GAME_MODES.PLAYING ? gameState.hazardTime : gameState.animTime;
+
+    hazards.forEach((h) => {
+      const ev = HazardSystem.evaluate(h, time);
+      ctx.save();
+
+      if (h.type === 'dangerZone') {
+        const isWarn = ev.state === 'warn';
+        const isActive = ev.state === 'active';
+        const borderColor = isActive ? '#ff2a6d' : isWarn ? '#fbbf24' : 'rgba(148, 163, 184, 0.35)';
+        const fillAlpha = isActive
+          ? 0.36 + 0.14 * Math.sin(gameState.animTime * 16)
+          : isWarn
+            ? 0.14 + 0.12 * Math.sin(gameState.animTime * 12)
+            : 0.06;
+
+        ctx.fillStyle = isActive
+          ? `rgba(255, 42, 109, ${fillAlpha})`
+          : isWarn
+            ? `rgba(251, 191, 36, ${fillAlpha})`
+            : `rgba(34, 211, 238, ${fillAlpha})`;
+        ctx.strokeStyle = borderColor;
+        ctx.shadowColor = borderColor;
+        ctx.shadowBlur = isActive ? 16 : isWarn ? 10 : 0;
+        ctx.lineWidth = isActive || isWarn ? 2.2 : 1.2;
+
+        ctx.fillRect(h.x, h.y, h.w, h.h);
+        ctx.strokeRect(h.x, h.y, h.w, h.h);
+
+        // Predictable timing progress bar along top edge
+        ctx.shadowBlur = 0;
+        const barW = h.w - 10;
+        ctx.fillStyle = 'rgba(5, 9, 22, 0.7)';
+        ctx.fillRect(h.x + 5, h.y + 5, barW, 5);
+        ctx.fillStyle = borderColor;
+        ctx.fillRect(h.x + 5, h.y + 5, barW * (isActive ? 1 - ev.progress : ev.progress), 5);
+
+        ctx.fillStyle = borderColor;
+        ctx.font = 'bold 10px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          isActive ? 'DANGER' : isWarn ? 'CHARGING' : 'SAFE',
+          h.x + h.w * 0.5,
+          h.y + h.h * 0.5 + 4
+        );
+      } else if (h.type === 'energyWave') {
+        const isWarn = ev.state === 'warn';
+        const isActive = ev.state === 'active';
+
+        // Max wave reach guide ring
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.12)';
+        ctx.setLineDash([4, 8]);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(h.cx, h.cy, h.maxR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Emitter core
+        ctx.fillStyle = '#0c1836';
+        ctx.strokeStyle = isWarn ? '#fbbf24' : '#22d3ee';
+        ctx.shadowColor = isWarn ? '#fbbf24' : '#22d3ee';
+        ctx.shadowBlur = isWarn ? 16 : 10;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(h.cx, h.cy, h.minR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Charge-up warning ring
+        if (isWarn) {
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(h.cx, h.cy, h.minR + 6, -Math.PI / 2, -Math.PI / 2 + ev.progress * Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Expanding active shockwave
+        if (isActive) {
+          const fade = 1 - ev.progress * 0.35;
+          ctx.strokeStyle = `rgba(34, 211, 238, ${fade})`;
+          ctx.shadowColor = '#22d3ee';
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = h.thickness * 0.65;
+          ctx.beginPath();
+          ctx.arc(h.cx, h.cy, ev.radius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(255, 255, 255, ${fade * 0.85})`;
+          ctx.shadowBlur = 0;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(h.cx, h.cy, ev.radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (h.type === 'movingLaser') {
+        // Sweep track guide rails
+        ctx.strokeStyle = 'rgba(255, 42, 109, 0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(h.ax, h.ay);
+        ctx.lineTo(h.ax + h.sweepX, h.ay + h.sweepY);
+        ctx.moveTo(h.bx, h.by);
+        ctx.lineTo(h.bx + h.sweepX, h.by + h.sweepY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Laser outer glow & white-hot core
+        const beamColor = ev.nearTurn ? '#fbbf24' : '#ff2a6d';
+        ctx.strokeStyle = beamColor;
+        ctx.shadowColor = beamColor;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = h.thickness;
+        ctx.beginPath();
+        ctx.moveTo(ev.x1, ev.y1);
+        ctx.lineTo(ev.x2, ev.y2);
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Emitter pods
+        ctx.fillStyle = beamColor;
+        ctx.beginPath();
+        ctx.arc(ev.x1, ev.y1, 5, 0, Math.PI * 2);
+        ctx.arc(ev.x2, ev.y2, 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (h.type === 'electricBarrier') {
+        const isWarn = ev.state === 'warn';
+        const isActive = ev.state === 'active';
+        const nodeColor = isActive ? '#a855f7' : isWarn ? '#fbbf24' : 'rgba(148, 163, 184, 0.45)';
+
+        // Anchor pylons
+        ctx.fillStyle = '#0f1c3d';
+        ctx.strokeStyle = nodeColor;
+        ctx.shadowColor = nodeColor;
+        ctx.shadowBlur = isActive || isWarn ? 12 : 0;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(h.x1, h.y1, 6, 0, Math.PI * 2);
+        ctx.arc(h.x2, h.y2, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (isActive) {
+          // Jagged crackling electric arc
+          const steps = 7;
+          const dx = h.x2 - h.x1;
+          const dy = h.y2 - h.y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+
+          ctx.strokeStyle = '#a855f7';
+          ctx.shadowColor = '#a855f7';
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(h.x1, h.y1);
+          for (let s = 1; s < steps; s++) {
+            const t = s / steps;
+            const jitter = Math.sin(gameState.animTime * 55 + s * 2.7) * 6;
+            ctx.lineTo(h.x1 + dx * t + nx * jitter, h.y1 + dy * t + ny * jitter);
+          }
+          ctx.lineTo(h.x2, h.y2);
+          ctx.stroke();
+
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = '#e0faff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else if (isWarn) {
+          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = `rgba(251, 191, 36, ${0.45 + 0.5 * Math.sin(gameState.animTime * 20)})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(h.x1, h.y1);
+          ctx.lineTo(h.x2, h.y2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          ctx.setLineDash([3, 8]);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(h.x1, h.y1);
+          ctx.lineTo(h.x2, h.y2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      } else if (h.type === 'rotator') {
+        // Swept perimeter warning ring
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+        ctx.setLineDash([5, 7]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(h.cx, h.cy, h.armLength, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Spinning blades
+        ctx.strokeStyle = '#fbbf24';
+        ctx.shadowColor = '#f43f98';
+        ctx.shadowBlur = 12;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = h.armWidth;
+        ev.arms.forEach((arm) => {
+          ctx.beginPath();
+          ctx.moveTo(h.cx, h.cy);
+          ctx.lineTo(arm.x2, arm.y2);
+          ctx.stroke();
+        });
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#fffbeb';
+        ctx.lineWidth = 2;
+        ev.arms.forEach((arm) => {
+          ctx.beginPath();
+          ctx.moveTo(h.cx, h.cy);
+          ctx.lineTo(arm.x2, arm.y2);
+          ctx.stroke();
+        });
+
+        // Hub core
+        ctx.fillStyle = '#1b0d2c';
+        ctx.strokeStyle = '#f43f98';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(h.cx, h.cy, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
       ctx.restore();
     });
   }
@@ -1695,6 +2505,29 @@
       ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
       ctx.restore();
     }
+
+    if (gameState.damageFlash > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 42, 109, ${gameState.damageFlash * 0.2})`;
+      ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+      ctx.restore();
+    }
+  }
+
+  function renderFloatingTexts() {
+    for (let i = 0; i < gameState.floatingTexts.length; i++) {
+      const ft = gameState.floatingTexts[i];
+      const alpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = ft.color;
+      ctx.shadowColor = ft.color;
+      ctx.shadowBlur = 8;
+      ctx.font = 'bold 12px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
   }
 
   function renderParticles() {
@@ -1734,6 +2567,11 @@
     ctx.save();
     ctx.translate(playerState.x, playerState.y);
     ctx.rotate(playerState.angle);
+
+    // Invulnerability flicker after hazard hit
+    if (playerState.invulnTimer > 0 && Math.floor(gameState.animTime * 20) % 2 === 0) {
+      ctx.globalAlpha = 0.5;
+    }
 
     // Subtle banking perspective during hard steering
     const bankScaleY = 1 - Math.abs(playerState.bankAngle) * 0.45;
@@ -1858,6 +2696,13 @@
 
   function render() {
     const level = gameState.currentLevel;
+    ctx.save();
+    if (gameState.screenShake > 0.2) {
+      const sx = (Math.random() - 0.5) * gameState.screenShake;
+      const sy = (Math.random() - 0.5) * gameState.screenShake;
+      ctx.translate(sx, sy);
+    }
+
     renderBackgroundGrid();
     renderNeonTrack(level);
     renderDualRoutes(level);
@@ -1865,11 +2710,15 @@
     renderStartAndFinish(level);
     renderWalls(level);
     renderObstacles(level);
+    renderHazards(level);
     renderCheckpoints(level);
     renderPortals(level);
     renderParticles();
     renderPlayer();
+    renderFloatingTexts();
     renderWarpEffects();
+
+    ctx.restore();
   }
 
   // ============================================================================

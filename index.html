@@ -63,7 +63,7 @@
         <section id="startScreen" class="overlay-screen" aria-label="Start Screen">
           <div class="start-panel">
             <div class="brand-header">
-              <div class="brand-badge">PHASE 04 // DYNAMIC HAZARD ENGINE</div>
+              <div class="brand-badge">PHASE 05 // TUTORIAL &amp; PROGRESSION ENGINE</div>
               <h1 class="game-title">
                 <span class="title-portal">PORTAL</span>
                 <span class="title-racer">RACER</span>
@@ -102,6 +102,16 @@
           </div>
         </section>
 
+        <!-- Tutorial Instruction Banner (Level 1) -->
+        <aside id="tutorialBanner" class="tutorial-banner hidden" aria-label="Tutorial Instructions">
+          <div class="tutorial-header">
+            <span id="tutorialStepBadge" class="tutorial-step-badge">TRAINING 1 / 6</span>
+            <span id="tutorialStepTitle" class="tutorial-step-title">ACCELERATION</span>
+            <div id="tutorialDots" class="tutorial-dots" aria-hidden="true"></div>
+          </div>
+          <p id="tutorialStepText" class="tutorial-step-text"></p>
+        </aside>
+
         <!-- Pause / Status Overlay (optional quick toggle) -->
         <section id="pauseOverlay" class="overlay-screen hidden" aria-label="Paused">
           <div class="modal-card">
@@ -110,6 +120,31 @@
             <div class="modal-actions">
               <button id="resumeBtn" class="play-btn compact" type="button">RESUME</button>
               <button id="quitToMenuBtn" class="hud-btn large" type="button">START SCREEN</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sector Complete / Unlock Overlay -->
+        <section id="completeOverlay" class="overlay-screen hidden" aria-label="Sector Complete">
+          <div class="modal-card complete-card">
+            <div class="brand-badge">SECTOR CLEARED</div>
+            <h2 id="completeTitle" class="modal-title">SECTOR 01 COMPLETE</h2>
+            <p id="completeSubtitle" class="modal-subtitle"></p>
+            <div id="completeUnlockBanner" class="unlock-banner hidden"></div>
+            <div class="complete-stats">
+              <div class="hud-stat">
+                <span class="hud-label">FINAL TIME</span>
+                <span id="completeTime" class="hud-value mono">00:00.00</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">SHIELD LEFT</span>
+                <span id="completeShield" class="hud-value mono ready">100%</span>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button id="nextLevelBtn" class="play-btn compact" type="button">NEXT SECTOR &#9654;</button>
+              <button id="replayBtn" class="hud-btn large" type="button">REPLAY</button>
+              <button id="completeMenuBtn" class="hud-btn large" type="button">MENU</button>
             </div>
           </div>
         </section>

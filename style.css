@@ -482,8 +482,137 @@ kbd {
 .modal-actions {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 6px;
+}
+
+/* Locked Level Card */
+.level-card.locked {
+  opacity: 0.56;
+  cursor: not-allowed;
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+.level-card.locked:hover {
+  transform: none;
+  border-color: rgba(148, 163, 184, 0.25);
+  background: var(--bg-card);
+}
+
+.lock-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(244, 63, 152, 0.14);
+  border: 1px solid rgba(244, 63, 152, 0.45);
+  color: var(--neon-magenta);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* Tutorial Instruction Banner */
+.tutorial-banner {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 32px));
+  padding: 10px 16px;
+  background: rgba(8, 14, 34, 0.88);
+  border: 1px solid rgba(34, 211, 238, 0.55);
+  border-radius: 10px;
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.18);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.tutorial-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.tutorial-step-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  color: var(--neon-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.tutorial-step-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--neon-amber);
+}
+
+.tutorial-dots {
+  margin-left: auto;
+  display: flex;
+  gap: 5px;
+}
+
+.tutorial-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.3);
+}
+
+.tutorial-dot.done {
+  background: var(--neon-green);
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.6);
+}
+
+.tutorial-dot.active {
+  background: var(--neon-amber);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+}
+
+.tutorial-step-text {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+/* Complete Modal */
+.complete-card {
+  width: min(490px, 100%);
+  align-items: center;
+}
+
+.unlock-banner {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  color: var(--neon-green);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.complete-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(15, 25, 52, 0.65);
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  border-radius: 10px;
 }
 
 @media (max-width: 820px) {

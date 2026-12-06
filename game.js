@@ -63,8 +63,29 @@
   const GAME_MODES = {
     START: 'START',
     PLAYING: 'PLAYING',
-    PAUSED: 'PAUSED'
+    PAUSED: 'PAUSED',
+    COMPLETE: 'COMPLETE'
   };
+
+  const PROGRESS_STORAGE_KEY = 'portal_racer_unlocked_level';
+
+  function loadUnlockedLevel() {
+    try {
+      const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+      const parsed = Number.parseInt(raw, 10);
+      return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+    } catch (_) {
+      return 1;
+    }
+  }
+
+  function saveUnlockedLevel(levelId) {
+    try {
+      window.localStorage.setItem(PROGRESS_STORAGE_KEY, String(levelId));
+    } catch (_) {
+      // Ignore storage failures in restricted contexts
+    }
+  }
 
   // ============================================================================
   // 2. ARENA LEVEL DEFINITIONS (Single-Screen Futuristic Circuits)
@@ -73,10 +94,12 @@
     {
       id: 1,
       code: 'SECTOR 01',
-      name: 'Neon Circuit Alpha',
-      difficulty: 'Standard',
+      name: 'Training Circuit Alpha',
+      difficulty: 'Tutorial',
       diffClass: 'diff-standard',
-      description: 'Choose the dense-hazard center shortcut or wide outer safe lane—both warp to DEST.',
+      isTutorial: true,
+      totalLaps: 1,
+      description: 'Guided training: master thrust, steering, braking, checkpoints, 1 basic hazard, and Safe Portal S-IN.',
       accent: '#22d3ee',
       trackPath: [
         { x: 110, y: 110 },
@@ -84,85 +107,48 @@
         { x: 1145, y: 615 },
         { x: 110, y: 615 }
       ],
-      trackWidth: 155,
+      trackWidth: 160,
       routes: [
         {
-          type: 'risky',
-          label: 'RISK SHORTCUT',
-          labelPos: { x: 600, y: 468 },
-          color: '#f43f98',
-          points: [
-            { x: 595, y: 615 },
-            { x: 595, y: 360 },
-            { x: 930, y: 360 }
-          ]
-        },
-        {
           type: 'safe',
-          label: 'SAFE ROUTE',
-          labelPos: { x: 1145, y: 520 },
+          label: 'SAFE TRAINING LOOP',
+          labelPos: { x: 1145, y: 545 },
           color: '#22d3ee',
           points: [
-            { x: 595, y: 615 },
+            { x: 960, y: 615 },
             { x: 1145, y: 615 },
-            { x: 1145, y: 110 },
-            { x: 960, y: 108 }
+            { x: 1145, y: 215 }
           ]
         }
       ],
-      start: { x: 180, y: 615, angle: 0 },
-      finishGate: { x: 245, y: 540, w: 16, h: 156, orientation: 'vertical' },
+      start: { x: 175, y: 615, angle: 0 },
+      finishGate: { x: 245, y: 530, w: 16, h: 166, orientation: 'vertical' },
       walls: [
-        { x: 210, y: 205, w: 330, h: 310, style: 'core' },
-        { x: 540, y: 185, w: 480, h: 55, style: 'core' },
-        { x: 660, y: 505, w: 360, h: 40, style: 'core' }
+        { x: 240, y: 205, w: 800, h: 310, style: 'core' }
       ],
-      obstacles: [
-        // Risky shortcut dense hazards (5)
-        { type: 'circle', x: 640, y: 455, r: 18, style: 'bumper' },
-        { type: 'circle', x: 745, y: 395, r: 18, style: 'bumper' },
-        { type: 'rect', x: 680, y: 295, w: 32, h: 46, style: 'barrier' },
-        { type: 'circle', x: 825, y: 315, r: 18, style: 'bumper' },
-        { type: 'circle', x: 855, y: 435, r: 18, style: 'bumper' },
-        // Safe route sparse hazard (1)
-        { type: 'circle', x: 1145, y: 355, r: 18, style: 'bumper' }
-      ],
+      obstacles: [],
       checkpoints: [
-        { id: 1, x: 470, y: 615, r: 32 },
-        { id: 2, x: 210, y: 110, r: 32 },
-        { id: 3, x: 110, y: 360, r: 32 }
+        { id: 1, x: 960, y: 615, r: 34 },
+        { id: 2, x: 210, y: 110, r: 34 }
       ],
       portals: [
-        {
-          id: 'R-IN',
-          role: 'entrance',
-          route: 'risky',
-          targetId: 'DEST',
-          x: 945,
-          y: 360,
-          r: 25,
-          color: '#f43f98',
-          speedMultiplier: 1.28,
-          minExitSpeed: 300,
-          dest: { x: 350, y: 110, angle: Math.PI }
-        },
         {
           id: 'S-IN',
           role: 'entrance',
           route: 'safe',
           targetId: 'DEST',
-          x: 960,
-          y: 108,
-          r: 25,
+          x: 1145,
+          y: 215,
+          r: 28,
           color: '#22d3ee',
           speedMultiplier: 1.06,
-          minExitSpeed: 235,
-          dest: { x: 350, y: 110, angle: Math.PI }
+          minExitSpeed: 240,
+          dest: { x: 430, y: 110, angle: Math.PI }
         },
         {
           id: 'DEST',
           role: 'exit',
-          x: 350,
+          x: 430,
           y: 110,
           r: 28,
           color: '#34d399',
@@ -171,66 +157,17 @@
       ],
       hazards: [
         {
-          id: 'H1-ELEC',
-          type: 'electricBarrier',
-          x1: 548,
-          y1: 472,
-          x2: 652,
-          y2: 472,
-          safeDuration: 1.5,
-          warnDuration: 0.9,
-          activeDuration: 1.2,
-          phase: 0.1
-        },
-        {
-          id: 'H1-LASER',
-          type: 'movingLaser',
-          ax: 745,
-          ay: 246,
-          bx: 745,
-          by: 500,
-          sweepX: 135,
-          sweepY: 0,
-          period: 3.2,
-          phase: 0.0,
-          thickness: 6
-        },
-        {
-          id: 'H1-ZONE',
+          id: 'H1-TUTORIAL',
           type: 'dangerZone',
           shape: 'rect',
-          x: 842,
-          y: 268,
-          w: 66,
-          h: 178,
-          safeDuration: 1.8,
-          warnDuration: 1.0,
-          activeDuration: 1.3,
-          phase: 0.5
-        },
-        {
-          id: 'H1-WAVE',
-          type: 'energyWave',
-          cx: 1145,
-          cy: 235,
-          minR: 16,
-          maxR: 112,
-          speed: 96,
-          interval: 3.6,
-          warnDuration: 0.85,
-          phase: 0.25,
-          thickness: 12
-        },
-        {
-          id: 'H1-ROT',
-          type: 'rotator',
-          cx: 116,
-          cy: 235,
-          armCount: 2,
-          armLength: 54,
-          armWidth: 8,
-          angularSpeed: 1.75,
-          phase: 0.0
+          x: 1095,
+          y: 390,
+          w: 100,
+          h: 95,
+          safeDuration: 2.2,
+          warnDuration: 1.1,
+          activeDuration: 1.2,
+          phase: 0.1
         }
       ]
     },
@@ -238,6 +175,9 @@
       id: 2,
       code: 'SECTOR 02',
       name: 'Quantum Split',
+      difficulty: 'Tactical',
+      diffClass: 'diff-tactical',
+      totalLaps: 3,
       difficulty: 'Tactical',
       diffClass: 'diff-tactical',
       description: 'Dive through the central hazard vault or sweep the wide right loop to reach DEST.',
@@ -404,6 +344,7 @@
       name: 'Hypercore Labyrinth',
       difficulty: 'Extreme',
       diffClass: 'diff-extreme',
+      totalLaps: 3,
       description: 'Thread the dense Hypercore monolith gauntlet or flank the outer lane to DEST.',
       accent: '#f43f98',
       trackPath: [
@@ -585,6 +526,7 @@
   const gameState = {
     mode: GAME_MODES.START,
     selectedLevelIndex: 0,
+    unlockedLevel: loadUnlockedLevel(),
     currentLevel: LEVELS[0],
     elapsedTime: 0,
     animTime: 0,
@@ -601,7 +543,15 @@
     screenShake: 0,
     warpRings: [],
     floatingTexts: [],
-    particles: []
+    particles: [],
+    tutorial: {
+      stepIndex: 0,
+      accelTime: 0,
+      brakeTime: 0,
+      steerTime: 0,
+      passedHazard: false,
+      portalWarped: false
+    }
   };
 
   const playerState = {
@@ -651,6 +601,7 @@
     gameState.elapsedTime = 0;
     gameState.hazardTime = 0;
     gameState.lap = 1;
+    gameState.totalLaps = level.totalLaps || CONFIG.TOTAL_LAPS;
     gameState.nextCheckpointIndex = 0;
     gameState.lastCollisionTime = -1;
     gameState.activePortalId = null;
@@ -661,6 +612,14 @@
     gameState.warpRings = [];
     gameState.floatingTexts = [];
     gameState.particles = [];
+    gameState.tutorial = {
+      stepIndex: 0,
+      accelTime: 0,
+      brakeTime: 0,
+      steerTime: 0,
+      passedHazard: false,
+      portalWarped: false
+    };
   }
 
   // ============================================================================
@@ -879,8 +838,13 @@
         gameState.nextCheckpointIndex >= level.checkpoints.length &&
         this.circleIntersectsRect(player.x, player.y, player.radius, level.finishGate)
       ) {
-        gameState.nextCheckpointIndex = 0;
-        gameState.lap = gameState.lap < gameState.totalLaps ? gameState.lap + 1 : 1;
+        if (gameState.lap >= gameState.totalLaps) {
+          completeLevel();
+        } else {
+          gameState.nextCheckpointIndex = 0;
+          gameState.lap += 1;
+          spawnFloatingText(player.x, player.y - 26, `LAP ${gameState.lap} / ${gameState.totalLaps}`, '#34d399');
+        }
       }
 
       // Portal location interaction & sprite collision check
@@ -933,6 +897,20 @@
     hudSpeed: document.getElementById('hudSpeed'),
     startScreen: document.getElementById('startScreen'),
     pauseOverlay: document.getElementById('pauseOverlay'),
+    completeOverlay: document.getElementById('completeOverlay'),
+    completeTitle: document.getElementById('completeTitle'),
+    completeSubtitle: document.getElementById('completeSubtitle'),
+    completeUnlockBanner: document.getElementById('completeUnlockBanner'),
+    completeTime: document.getElementById('completeTime'),
+    completeShield: document.getElementById('completeShield'),
+    nextLevelBtn: document.getElementById('nextLevelBtn'),
+    replayBtn: document.getElementById('replayBtn'),
+    completeMenuBtn: document.getElementById('completeMenuBtn'),
+    tutorialBanner: document.getElementById('tutorialBanner'),
+    tutorialStepBadge: document.getElementById('tutorialStepBadge'),
+    tutorialStepTitle: document.getElementById('tutorialStepTitle'),
+    tutorialDots: document.getElementById('tutorialDots'),
+    tutorialStepText: document.getElementById('tutorialStepText'),
     levelGrid: document.getElementById('levelGrid'),
     selectedLevelSummary: document.getElementById('selectedLevelSummary'),
     playBtn: document.getElementById('playBtn'),
@@ -1050,31 +1028,42 @@
     ui.levelGrid.innerHTML = '';
 
     LEVELS.forEach((level, index) => {
+      const isLocked = level.id > gameState.unlockedLevel;
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `level-card${index === gameState.selectedLevelIndex ? ' selected' : ''}`;
+      card.disabled = isLocked;
+      card.className = `level-card${index === gameState.selectedLevelIndex ? ' selected' : ''}${isLocked ? ' locked' : ''}`;
       card.setAttribute('role', 'option');
       card.setAttribute('aria-selected', String(index === gameState.selectedLevelIndex));
+
+      const routeLabel = level.isTutorial ? '1 SAFE PORTAL' : '2 ROUTES &#8594; DEST';
+      const hazardCount = (level.hazards || []).length + (level.obstacles || []).length;
 
       card.innerHTML = `
         <div class="level-card-top">
           <span class="level-code">${level.code}</span>
-          <span class="level-diff ${level.diffClass}">${level.difficulty}</span>
+          ${
+            isLocked
+              ? `<span class="lock-pill">LOCKED // CLEAR 0${level.id - 1}</span>`
+              : `<span class="level-diff ${level.diffClass}">${level.difficulty}</span>`
+          }
         </div>
         <canvas class="level-preview-canvas" width="256" height="144"></canvas>
         <div class="level-name">${level.name}</div>
         <div class="level-desc">${level.description}</div>
         <div class="level-specs">
           <span>CP: ${level.checkpoints.length}</span>
-          <span>ROUTES: 2 &#8594; DEST</span>
-          <span>HAZARDS: ${(level.obstacles || []).length}</span>
+          <span>${routeLabel}</span>
+          <span>HAZARDS: ${hazardCount}</span>
         </div>
       `;
 
       const previewCanvas = card.querySelector('.level-preview-canvas');
       drawLevelPreview(previewCanvas, level);
 
-      card.addEventListener('click', () => selectLevel(index));
+      if (!isLocked) {
+        card.addEventListener('click', () => selectLevel(index));
+      }
       ui.levelGrid.appendChild(card);
     });
 
@@ -1094,6 +1083,7 @@
   }
 
   function selectLevel(index) {
+    if (LEVELS[index].id > gameState.unlockedLevel) return;
     gameState.selectedLevelIndex = index;
     gameState.currentLevel = LEVELS[index];
     resetPlayerToStart(gameState.currentLevel);
@@ -1107,16 +1097,59 @@
 
     ui.startScreen.classList.add('hidden');
     ui.pauseOverlay.classList.add('hidden');
+    ui.completeOverlay.classList.add('hidden');
     ui.hudBar.classList.remove('hidden');
+    TutorialSystem.syncUI();
     updateHUD();
   }
 
   function returnToStartScreen() {
     gameState.mode = GAME_MODES.START;
     ui.pauseOverlay.classList.add('hidden');
+    ui.completeOverlay.classList.add('hidden');
+    ui.tutorialBanner.classList.add('hidden');
     ui.hudBar.classList.add('hidden');
     ui.startScreen.classList.remove('hidden');
     resetPlayerToStart(gameState.currentLevel);
+    buildLevelSelector();
+  }
+
+  function completeLevel() {
+    const level = gameState.currentLevel;
+    gameState.mode = GAME_MODES.COMPLETE;
+    ui.tutorialBanner.classList.add('hidden');
+
+    const prevUnlocked = gameState.unlockedLevel;
+    if (level.id >= gameState.unlockedLevel && level.id < LEVELS.length) {
+      gameState.unlockedLevel = level.id + 1;
+      saveUnlockedLevel(gameState.unlockedLevel);
+    }
+    const unlockedNewSector = gameState.unlockedLevel > prevUnlocked;
+    const nextLevel = LEVELS[level.id] || null;
+
+    ui.completeTitle.textContent = `${level.code} COMPLETE`;
+    ui.completeSubtitle.textContent = level.isTutorial
+      ? 'Training complete. You have mastered movement, braking, checkpoints, hazards, and portal entry.'
+      : `${level.name} cleared across all ${gameState.totalLaps} laps.`;
+
+    if (unlockedNewSector && nextLevel) {
+      ui.completeUnlockBanner.textContent = `UNLOCKED: ${nextLevel.code} // ${nextLevel.name.toUpperCase()}`;
+      ui.completeUnlockBanner.classList.remove('hidden');
+    } else {
+      ui.completeUnlockBanner.classList.add('hidden');
+    }
+
+    ui.completeTime.textContent = formatTime(gameState.elapsedTime);
+    ui.completeShield.textContent = `${Math.round((playerState.shield / playerState.maxShield) * 100)}%`;
+
+    if (nextLevel && nextLevel.id <= gameState.unlockedLevel) {
+      ui.nextLevelBtn.classList.remove('hidden');
+    } else {
+      ui.nextLevelBtn.classList.add('hidden');
+    }
+
+    buildLevelSelector();
+    ui.completeOverlay.classList.remove('hidden');
   }
 
   function togglePause() {
@@ -1200,10 +1233,18 @@
   ui.menuBtn.addEventListener('click', returnToStartScreen);
   ui.resetBtn.addEventListener('click', () => {
     resetPlayerToStart(gameState.currentLevel);
+    TutorialSystem.syncUI();
     updateHUD();
   });
   ui.resumeBtn.addEventListener('click', togglePause);
   ui.quitToMenuBtn.addEventListener('click', returnToStartScreen);
+  ui.nextLevelBtn.addEventListener('click', () => {
+    const nextIndex = Math.min(LEVELS.length - 1, gameState.selectedLevelIndex + 1);
+    selectLevel(nextIndex);
+    startGame();
+  });
+  ui.replayBtn.addEventListener('click', startGame);
+  ui.completeMenuBtn.addEventListener('click', returnToStartScreen);
 
   // ============================================================================
   // 7. PARTICLES, PORTAL INTERACTION & VEHICLE PHYSICS LOOP
@@ -1310,6 +1351,7 @@
     gameState.lastRouteTaken = entryPortal.route || null;
     gameState.warpFlash = 0.85;
     gameState.activePortalId = null;
+    gameState.tutorial.portalWarped = true;
 
     spawnPortalBurst(playerState.x, playerState.y, exitColor);
     spawnWarpRing(dest.x, dest.y, (exitPortal ? exitPortal.r : 26) * 2.7, exitColor);
@@ -1591,6 +1633,132 @@
     }
   };
 
+  // ============================================================================
+  // 7C. TUTORIAL SYSTEM (Level 1 Guided Training)
+  // ============================================================================
+  const TutorialSystem = {
+    STEPS: [
+      {
+        title: 'ACCELERATION & MOVEMENT',
+        html: 'Hold <kbd>W</kbd> or <kbd>&#8593;</kbd> to ignite thrusters and accelerate down the straight.',
+        target: () => ({ x: 460, y: 615, label: 'THRUST' })
+      },
+      {
+        title: 'BRAKING CONTROL',
+        html: 'Tap <kbd>S</kbd> or <kbd>&#8595;</kbd> to apply brakes and scrub speed smoothly.',
+        target: () => ({ x: 760, y: 615, label: 'BRAKE' })
+      },
+      {
+        title: 'STEERING & CHECKPOINTS',
+        html: 'Use <kbd>A</kbd>/<kbd>D</kbd> or <kbd>&#8592;</kbd>/<kbd>&#8594;</kbd> to steer through Checkpoint <strong>C1</strong>.',
+        target: () => ({ x: 960, y: 615, label: 'C1' })
+      },
+      {
+        title: 'BASIC HAZARD TIMING',
+        html: 'Watch the timed plasma zone (<span style="color:#34d399">SAFE</span> &#8594; <span style="color:#fbbf24">CHARGING</span> &#8594; <span style="color:#ff2a6d">DANGER</span>) and pass safely!',
+        target: () => ({ x: 1145, y: 438, label: 'TIMING' })
+      },
+      {
+        title: 'SAFE PORTAL ENTRY',
+        html: 'Drive into Safe Portal <strong>S-IN</strong> (auto-warps on contact, or press <kbd>SPACE</kbd>) to jump to <strong>DEST</strong>.',
+        target: () => ({ x: 1145, y: 215, label: 'S-IN' })
+      },
+      {
+        title: 'COMPLETE SECTOR 01',
+        html: 'Pass Checkpoint <strong>C2</strong> and cross the green Finish Gate to unlock <strong>Sector 02</strong>!',
+        target: () =>
+          gameState.nextCheckpointIndex < 2
+            ? { x: 210, y: 110, label: 'C2' }
+            : { x: 253, y: 615, label: 'FINISH' }
+      }
+    ],
+
+    update(dt) {
+      const level = gameState.currentLevel;
+      if (!level.isTutorial || gameState.mode !== GAME_MODES.PLAYING) {
+        return;
+      }
+
+      const tut = gameState.tutorial;
+      if (playerState.thrusting && playerState.speed > 130) {
+        tut.accelTime += dt;
+      }
+      if (playerState.braking || playerState.reversing) {
+        tut.brakeTime += dt;
+      }
+      if (Math.abs(playerState.angularVelocity) > 0.8) {
+        tut.steerTime += dt;
+      }
+      if (playerState.x > 1020 && playerState.y < 370) {
+        tut.passedHazard = true;
+      }
+
+      // Advance steps cleanly (and catch up if player completes later goals early)
+      if (tut.stepIndex === 0 && (tut.accelTime >= 0.35 || playerState.x > 360)) {
+        tut.stepIndex = 1;
+      }
+      if (tut.stepIndex === 1 && (tut.brakeTime >= 0.12 || gameState.nextCheckpointIndex >= 1)) {
+        tut.stepIndex = 2;
+      }
+      if (tut.stepIndex === 2 && gameState.nextCheckpointIndex >= 1) {
+        tut.stepIndex = 3;
+      }
+      if (tut.stepIndex === 3 && (tut.passedHazard || tut.portalWarped)) {
+        tut.stepIndex = 4;
+      }
+      if (tut.stepIndex === 4 && tut.portalWarped) {
+        tut.stepIndex = 5;
+      }
+
+      this.syncUI();
+    },
+
+    syncUI() {
+      const level = gameState.currentLevel;
+      if (!level.isTutorial || gameState.mode !== GAME_MODES.PLAYING) {
+        ui.tutorialBanner.classList.add('hidden');
+        return;
+      }
+
+      ui.tutorialBanner.classList.remove('hidden');
+      const idx = Math.min(this.STEPS.length - 1, gameState.tutorial.stepIndex);
+      const step = this.STEPS[idx];
+
+      ui.tutorialStepBadge.textContent = `TRAINING ${idx + 1} / ${this.STEPS.length}`;
+      ui.tutorialStepTitle.textContent = step.title;
+      ui.tutorialStepText.innerHTML = step.html;
+
+      ui.tutorialDots.innerHTML = this.STEPS.map((_, i) => {
+        const cls = i < idx ? 'done' : i === idx ? 'active' : '';
+        return `<span class="tutorial-dot ${cls}"></span>`;
+      }).join('');
+    },
+
+    renderGuide() {
+      const level = gameState.currentLevel;
+      if (!level.isTutorial || gameState.mode !== GAME_MODES.PLAYING) {
+        return;
+      }
+      const step = this.STEPS[Math.min(this.STEPS.length - 1, gameState.tutorial.stepIndex)];
+      const tgt = step.target();
+      if (!tgt) return;
+
+      const pulse = 1 + Math.sin(gameState.animTime * 6) * 0.16;
+      ctx.save();
+      ctx.translate(tgt.x, tgt.y);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 44 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+  };
+
   function updateWarpEffects(dt) {
     if (gameState.warpFlash > 0) {
       gameState.warpFlash = Math.max(0, gameState.warpFlash - dt * 2.8);
@@ -1788,6 +1956,7 @@
     gameState.elapsedTime += dt;
     gameState.hazardTime += dt;
     updatePlayer(dt);
+    TutorialSystem.update(dt);
     updateHUD();
   }
 
@@ -2713,6 +2882,7 @@
     renderHazards(level);
     renderCheckpoints(level);
     renderPortals(level);
+    TutorialSystem.renderGuide();
     renderParticles();
     renderPlayer();
     renderFloatingTexts();
